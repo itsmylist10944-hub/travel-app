@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import { useStoredString, writeStored } from "@/lib/storage-sync";
 import { Plus, Sparkles, Trash2, Check, Bookmark, Cloud, Snowflake } from "lucide-react";
-import { Badge, Card, PageHeader, ProgressBar, SectionLabel, btnGhost, btnPrimary, inputCls } from "@/components/ui";
-import { useActiveTrip, useTravelStore } from "@/store/useTravelStore";
+import { Badge, Card, PageHeader, ProgressBar, RequireTrip, SectionLabel, btnGhost, btnPrimary, inputCls } from "@/components/ui";
+import { useTrip, useTravelStore } from "@/store/useTravelStore";
 import type { Bag, PackCategory, PackItem } from "@/types/travel";
 
 const CATEGORIES: PackCategory[] = ["Clothing", "Toiletries", "Electronics", "Documents", "Health", "Misc"];
@@ -51,7 +51,15 @@ const BUILT_IN: Template[] = [
 ];
 
 export default function PackingPage() {
-  const trip = useActiveTrip();
+  return (
+    <RequireTrip>
+      <PackingView />
+    </RequireTrip>
+  );
+}
+
+function PackingView() {
+  const trip = useTrip();
   const togglePacked = useTravelStore((s) => s.togglePacked);
   const addPackItem = useTravelStore((s) => s.addPackItem);
   const deletePackItem = useTravelStore((s) => s.deletePackItem);

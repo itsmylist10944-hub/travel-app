@@ -14,22 +14,28 @@ import {
   PanelLeftOpen,
   Moon,
   Sun,
-  Mic,
   ChevronDown,
+  Map,
+  Settings,
+  Plus,
 } from "lucide-react";
 import { useState } from "react";
 import { useTravelStore, useActiveTrip } from "@/store/useTravelStore";
 import { ChatDrawer } from "@/components/ChatDrawer";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { LogoMark, Orb, TripCover, Wordmark } from "@/components/brand";
 
 const NAV = [
-  { href: "/", label: "Dashboard", icon: Home },
+  { href: "/", label: "Overview", icon: Home },
   { href: "/planner", label: "AI Planner", icon: Sparkles },
   { href: "/itinerary", label: "Itinerary", icon: CalendarDays },
   { href: "/packing", label: "Packing", icon: Luggage },
   { href: "/expenses", label: "Expenses", icon: Wallet },
-  { href: "/utilities", label: "Utilities", icon: LifeBuoy },
+  { href: "/utilities", label: "Guide & SOS", icon: LifeBuoy },
 ];
+
+/** Routes that render full-screen without app chrome. */
+const FOCUS_ROUTES = ["/plan"];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -37,10 +43,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const setChatOpen = useTravelStore((s) => s.setChatOpen);
   const theme = useTravelStore((s) => s.theme);
   const setTheme = useTravelStore((s) => s.setTheme);
-  const trips = useTravelStore((s) => s.trips);
-  const activeTripId = useTravelStore((s) => s.activeTripId);
-  const setActive = useTravelStore((s) => s.setActive);
+  const hasTrips = useTravelStore((s) => s.trips.length > 0);
   const trip = useActiveTrip();
+
+  // New users (no trips) get a distraction-free, chat-first experience.
+  const focus = FOCUS_ROUTES.includes(pathname) || (!hasTrips && (pathname === "/" || pathname === "/settings"));
+  if (focus) return <>{children}</>;
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -48,134 +56,133 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh">
       {/* Desktop sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface transition-[width] duration-300 md:flex ${
+        className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface/60 backdrop-blur-xl transition-[width] duration-300 md:flex ${
           collapsed ? "w-[76px]" : "w-64"
         }`}
       >
-        <div className="flex h-16 items-center justify-between px-5">
-          {!collapsed && <span className="text-[15px] font-semibold tracking-tight">Apnasafar</span>}
-          <button
-            onClick={() => setCollapsed((c) => !c)}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="rounded-lg p-1.5 text-ink-2 hover:bg-surface-2"
-          >
-            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
-          </button>
+        <div className={`flex h-16 items-center px-4 ${collapsed ? "justify-center" : "justify-between"}`}>
+          {collapsed ? <LogoMark /> : <Wordmark />}
+          {!collapsed && (
+            <button onClick={() => setCollapsed(true)} aria-label="Collapse sidebar" className="rounded-lg p-1.5 text-ink-3 hover:bg-surface-2 hover:text-ink">
+              <PanelLeftClose size={17} />
+            </button>
+          )}
         </div>
 
-        <nav className="flex-1 space-y-1 px-3">
-          {NAV.map(({ href, label, icon: Icon }) => {
-            const active = isActive(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                title={label}
-                className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
-                  active ? "text-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="side-active"
-                    className="absolute inset-0 rounded-xl bg-surface-2"
-                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                  />
-                )}
-                <Icon size={18} className="relative shrink-0" />
-                {!collapsed && <span className="relative font-medium">{label}</span>}
-              </Link>
-            );
-          })}
+        {trip && !collapsed && (
+          <Link href="/trips" className="mx-3 mb-3 block overflow-hidden rounded-2xl border border-line transition hover:border-accent">
+            <TripCover name={trip.destination} className="h-16">
+              <div className="flex h-full items-end justify-between p-3 text-white">
+                <span className="truncate text-sm font-bold">{trip.destination}</span>
+                <ChevronDown size={14} className="opacity-80" />
+              </div>
+            </TripCover>
+          </Link>
+        )}
+
+        <nav className="flex-1 space-y-0.5 px-3">
+          {NAV.map(({ href, label, icon: Icon }) => (
+            <SideLink key={href} href={href} label={label} icon={Icon} active={isActive(href)} collapsed={collapsed} />
+          ))}
         </nav>
 
-        <div className="space-y-3 border-t border-line p-4">
-          {!collapsed && (
-            <div className="relative">
-              <select
-                aria-label="Switch trip"
-                value={activeTripId}
-                onChange={(e) => setActive(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-line bg-surface-2 py-2 pl-3 pr-8 text-sm text-ink focus:outline-none"
-              >
-                {trips.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.destination}, {t.country}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={14} className="pointer-events-none absolute right-3 top-3 text-ink-3" />
-            </div>
-          )}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              aria-label="Toggle theme"
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-line py-2 text-sm text-ink-2 hover:bg-surface-2"
-            >
-              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-              {!collapsed && (theme === "dark" ? "Light" : "Dark")}
+        <div className="space-y-0.5 border-t border-line p-3">
+          <SideLink href="/plan" label="New trip" icon={Plus} active={false} collapsed={collapsed} />
+          <SideLink href="/trips" label="All trips" icon={Map} active={isActive("/trips")} collapsed={collapsed} />
+          <SideLink href="/settings" label="Settings" icon={Settings} active={isActive("/settings")} collapsed={collapsed} />
+          <button
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            title="Toggle theme"
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-2 transition hover:bg-surface-2 hover:text-ink ${collapsed ? "justify-center" : ""}`}
+          >
+            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            {!collapsed && (theme === "dark" ? "Light mode" : "Dark mode")}
+          </button>
+          {collapsed && (
+            <button onClick={() => setCollapsed(false)} aria-label="Expand sidebar" className="flex w-full justify-center rounded-xl py-2.5 text-ink-3 hover:bg-surface-2 hover:text-ink">
+              <PanelLeftOpen size={17} />
             </button>
-          </div>
+          )}
         </div>
       </aside>
 
       {/* Main column */}
       <div className={`transition-[padding] duration-300 ${collapsed ? "md:pl-[76px]" : "md:pl-64"}`}>
-        <header className="sticky top-0 z-20 border-b border-line/70 bg-bg/80 backdrop-blur-xl">
-          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="md:hidden text-[15px] font-semibold tracking-tight">Apnasafar</span>
-              <span className="hidden truncate text-sm text-ink-2 md:inline">
-                {trip.destination}, {trip.country}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                aria-label="Toggle theme"
-                className="rounded-full p-2 text-ink-2 hover:bg-surface-2 md:hidden"
-              >
-                {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-              </button>
+        <header className="sticky top-0 z-20 bg-bg/75 backdrop-blur-xl">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+            <Link href="/trips" className="flex min-w-0 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 md:hidden">
+              {trip && <TripCover name={trip.destination} className="h-7 w-7 rounded-full" />}
+              <span className="truncate text-sm font-semibold">{trip?.destination ?? "Trips"}</span>
+              <ChevronDown size={14} className="text-ink-3" />
+            </Link>
+            <span className="hidden md:block" />
+            <div className="flex items-center gap-1.5">
+              <Link href="/settings" aria-label="Settings" className="rounded-full p-2 text-ink-2 hover:bg-surface-2 md:hidden">
+                <Settings size={18} />
+              </Link>
               <button
                 onClick={() => setChatOpen(true)}
-                className="hidden items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm text-ink-2 transition hover:text-ink md:inline-flex"
+                className="hidden items-center gap-2 rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-4 text-sm font-semibold text-ink-2 shadow-card transition hover:text-ink md:inline-flex"
               >
-                <Sparkles size={15} className="text-accent" />
-                Ask AI
+                <Orb size={24} /> Ask your companion
               </button>
             </div>
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 pb-32 pt-6 sm:px-6 md:pb-16 md:pt-8">
-          {children}
+        <main className="mx-auto max-w-6xl px-4 pb-36 pt-2 sm:px-6 md:pb-16 md:pt-4">
           <OfflineBanner />
+          {children}
         </main>
       </div>
 
-      {/* Mobile bottom tab bar with center AI action */}
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 backdrop-blur-xl md:hidden">
-        <div className="mx-auto grid h-16 max-w-md grid-cols-5 items-center px-2">
+      {/* Mobile floating tab bar with the AI orb in the centre */}
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 px-4 pb-3 md:hidden">
+        <div className="mx-auto grid h-16 max-w-md grid-cols-5 items-center rounded-full border border-line bg-surface/85 px-2 shadow-float backdrop-blur-xl">
           <TabLink href="/" label="Home" icon={Home} active={isActive("/")} />
-          <TabLink href="/itinerary" label="Itinerary" icon={CalendarDays} active={isActive("/itinerary")} />
+          <TabLink href="/itinerary" label="Plan" icon={CalendarDays} active={isActive("/itinerary")} />
           <div className="flex justify-center">
-            <button
-              onClick={() => setChatOpen(true)}
-              aria-label="Open AI travel companion"
-              className="-mt-7 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-accent-ink shadow-[0_10px_30px_-8px_var(--accent)] transition active:scale-95"
-            >
-              <Mic size={22} />
+            <button onClick={() => setChatOpen(true)} aria-label="Open AI travel companion" className="-mt-1 rounded-full active:scale-95">
+              <Orb size={50} />
             </button>
           </div>
-          <TabLink href="/packing" label="Packing" icon={Luggage} active={isActive("/packing")} />
+          <TabLink href="/packing" label="Pack" icon={Luggage} active={isActive("/packing")} />
           <TabLink href="/expenses" label="Money" icon={Wallet} active={isActive("/expenses")} />
         </div>
       </nav>
 
       <ChatDrawer />
     </div>
+  );
+}
+
+function SideLink({
+  href,
+  label,
+  icon: Icon,
+  active,
+  collapsed,
+}: {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+  active: boolean;
+  collapsed: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      title={label}
+      className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${collapsed ? "justify-center" : ""} ${
+        active ? "font-semibold text-ink" : "font-medium text-ink-2 hover:bg-surface-2 hover:text-ink"
+      }`}
+    >
+      {active && (
+        <motion.span layoutId="side-active" className="absolute inset-0 rounded-xl bg-surface-2" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
+      )}
+      <Icon size={18} className="relative shrink-0" />
+      {!collapsed && <span className="relative">{label}</span>}
+    </Link>
   );
 }
 
@@ -191,7 +198,7 @@ function TabLink({
   active: boolean;
 }) {
   return (
-    <Link href={href} className={`flex flex-col items-center gap-1 text-[10px] font-medium ${active ? "text-accent" : "text-ink-3"}`}>
+    <Link href={href} className={`flex flex-col items-center gap-0.5 text-[10px] font-semibold transition ${active ? "text-ink" : "text-ink-3"}`}>
       <Icon size={20} />
       {label}
     </Link>

@@ -2,8 +2,8 @@
 // - App shell + pages: network-first, falls back to cache when offline.
 // - Next.js static assets: cache-first (content-hashed, immutable).
 // - /api/* is never cached (AI planner needs the network).
-const VERSION = "apnasafar-travel-v1";
-const SHELL = ["/", "/planner", "/itinerary", "/packing", "/expenses", "/utilities", "/manifest.json", "/icon.svg"];
+const VERSION = "apnasafar-travel-v2";
+const SHELL = ["/", "/plan", "/trips", "/settings", "/planner", "/itinerary", "/packing", "/expenses", "/utilities", "/manifest.json", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

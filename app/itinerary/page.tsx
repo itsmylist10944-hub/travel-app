@@ -3,10 +3,9 @@
 import { useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, ArrowUp, Clock, Pencil, Plus, Trash2, Upload, MapPin, Sun, Sunset, Moon } from "lucide-react";
-import { Badge, Card, PageHeader, btnGhost, btnPrimary } from "@/components/ui";
+import { Badge, Card, PageHeader, RequireTrip, btnGhost, btnPrimary } from "@/components/ui";
 import { ItemModal, ImportBookingModal } from "@/components/ItineraryModals";
-import { WorldClock } from "@/components/WorldClock";
-import { useActiveTrip, useTravelStore } from "@/store/useTravelStore";
+import { useTrip, useTravelStore } from "@/store/useTravelStore";
 import { addDays, prettyDate, timeKey } from "@/lib/time";
 import { formatINR } from "@/lib/currency";
 import type { ItineraryItem, ItemStatus, Slot } from "@/types/travel";
@@ -27,7 +26,15 @@ const STATUS_TONE: Record<ItemStatus, "neutral" | "info" | "success"> = {
 };
 
 export default function ItineraryPage() {
-  const trip = useActiveTrip();
+  return (
+    <RequireTrip>
+      <ItineraryView />
+    </RequireTrip>
+  );
+}
+
+function ItineraryView() {
+  const trip = useTrip();
   const updateItem = useTravelStore((s) => s.updateItem);
   const addItem = useTravelStore((s) => s.addItem);
   const deleteItem = useTravelStore((s) => s.deleteItem);
@@ -64,8 +71,6 @@ export default function ItineraryPage() {
           </div>
         }
       />
-
-      <WorldClock home={trip.homeTimezone} dest={trip.timezone} destLabel={trip.destination} />
 
       {/* Day switcher */}
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
@@ -106,7 +111,7 @@ export default function ItineraryPage() {
               </div>
               {items.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-line px-5 py-6 text-center text-sm text-ink-3">
-                  Nothing {label.toLowerCase()} yet
+                  Free {label.toLowerCase()}
                 </div>
               ) : (
                 <ul className="space-y-3">
@@ -140,7 +145,7 @@ export default function ItineraryPage() {
                             )}
                             {item.notes && <p className="text-sm text-ink-3">{item.notes}</p>}
                             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                              <span className="text-xs text-ink-3">{item.cost ? formatINR(item.cost) : "Free / included"}</span>
+                              <span className="text-xs text-ink-3">{item.cost ? formatINR(item.cost) : "Cost not set"}</span>
                               <div className="flex items-center gap-1">
                                 <IconBtn label="Move up" disabled={idx === 0} onClick={() => swapItemTimes(item.id, -1)}>
                                   <ArrowUp size={15} />

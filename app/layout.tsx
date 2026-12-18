@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Shell } from "@/components/Shell";
 import { AppProviders } from "@/components/AppProviders";
 
-const inter = Inter({
-  variable: "--font-inter",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
   display: "swap",
 });
@@ -30,11 +30,11 @@ export const viewport: Viewport = {
 };
 
 // Applies the saved theme before first paint to avoid a light flash in dark mode.
-const themeScript = `(function(){try{var s=JSON.parse(localStorage.getItem('apnasafar-travel-v1')||'{}');var t=(s.state&&s.state.theme)||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
+const themeScript = `(function(){try{var s=JSON.parse(localStorage.getItem('apnasafar-travel-v2')||'{}');var t=(s.state&&s.state.theme)||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning className={inter.variable}>
+    <html lang="en" data-theme="light" suppressHydrationWarning className={jakarta.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

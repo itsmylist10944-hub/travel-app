@@ -55,6 +55,18 @@ export function prettyDate(isoDate: string): string {
   });
 }
 
+/** Compact trip range: "2–5 Jan", "30 Dec – 2 Jan", or "28 Dec 2026 – 3 Jan 2027" across years. */
+export function rangeLabel(startIso: string, days: number): string {
+  const [y, m, d] = startIso.split("-").map(Number);
+  const a = new Date(y, m - 1, d);
+  const b = new Date(y, m - 1, d + Math.max(days, 1) - 1);
+  const mon = (x: Date) => x.toLocaleDateString("en-IN", { month: "short" });
+  if (days <= 1) return `${a.getDate()} ${mon(a)}`;
+  if (a.getFullYear() !== b.getFullYear()) return `${a.getDate()} ${mon(a)} ${a.getFullYear()} – ${b.getDate()} ${mon(b)} ${b.getFullYear()}`;
+  if (a.getMonth() === b.getMonth()) return `${a.getDate()}–${b.getDate()} ${mon(a)}`;
+  return `${a.getDate()} ${mon(a)} – ${b.getDate()} ${mon(b)}`;
+}
+
 /** Sorts "HH:MM" strings safely. */
 export function timeKey(t: string): number {
   const [h, m] = t.split(":").map(Number);

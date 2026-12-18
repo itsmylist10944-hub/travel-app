@@ -1,64 +1,66 @@
 # Apnasafar Travel
 
-An offline-first travel companion: an AI planner you can talk to, plus itinerary,
-packing, expenses, documents and SOS in one place.
+An offline-first travel companion. You plan a trip by talking to it, and it keeps your
+itinerary, packing, budget, documents and emergency info in one place.
+
+## How it works
+
+1. **Welcome.** A short intro, then your name and home city.
+2. **Chat first.** New users land on a full-screen AI chat. Describe a trip, like
+   "4 days in Coorg for 2, nature and cafés", by typing or tapping the orb to talk.
+3. **Proposal.** The companion replies with a trip card: dates, travellers, budget estimate,
+   weather, and a day-by-day plan of real places. Refine it in plain language ("make it
+   5 days", "start on 10 Jan, we're 3 people"), then tap **Create trip**.
+4. **Your trip.** The overview, itinerary, weather-aware packing list, expenses, offline
+   guide and SOS are ready. The companion stays one tap away to adjust plans.
+
+New users see no sample or dummy data. Every screen starts empty with a clear next step.
 
 ## Features
 
-- **AI Travel Companion (chat + voice).** Type or speak requests such as
-  "It's going to rain on Day 2, swap the outdoor plans" or "Move lunch on Day 1 to 2:30 PM".
-  Replies stream in, and each suggested change appears as a card with **Apply to trip**
-  or **Add all to itinerary**.
-- **Dashboard.** Countdown, trip readiness ring, "Happening next" card, world clock
-  (home vs destination with day/night).
-- **Itinerary.** Day-by-day timeline grouped into Morning / Afternoon / Evening.
-  Reorder, edit, cycle status (Planned → Booked → Completed), and **Import booking**:
-  paste a confirmation and review what gets added.
-- **Packing.** Filter by category and bag, per-bag progress, climate- and activity-aware
-  auto-generation, built-in and saved templates.
-- **Expenses.** Multi-currency log, spend vs daily cap per day, who-owes-whom splitter,
-  and an offline currency converter with cached rates.
-- **Utilities.** Destination cheat sheet with copyable phrases, document vault with
-  offline-ready markers, and an SOS panel with one-tap calls and a copyable medical card.
-- **Offline-first.** Installable PWA with a service worker. All trip data is stored on
-  the device, so it keeps working without a connection.
-- Light and dark themes. Responsive: a sidebar on desktop, a bottom tab bar with a centre
-  AI button on mobile.
+- **AI companion (chat + voice):** streaming replies, proposals you can apply, follow-up
+  suggestions, and chat history saved per trip.
+- **Overview:** generated destination cover, countdown, readiness ring, next-up card,
+  clocks (international trips only), and pinned tips.
+- **Itinerary:** Morning / Afternoon / Evening timeline, reordering, status, editing, and
+  booking import from pasted confirmations.
+- **Packing:** generated for climate, length and activities; filters by category and bag;
+  templates.
+- **Expenses:** multi-currency log, daily caps, who-owes-whom split, offline converter.
+- **Guide & SOS:** money, power, plugs, tipping, water and phrases; one-tap emergency
+  numbers; a document vault; a copyable emergency card.
+- **Trips & Settings:** switch or delete trips, edit your profile, theme, spoken replies,
+  replay the intro, erase data.
+- **Offline-first PWA:** everything is stored on the device.
+
+## Offline planner vs. full AI
+
+Without an API key, the built-in planner uses `lib/destinations.ts`, a curated guide to
+17 destinations in India and abroad. It covers real places, public emergency numbers and
+local customs. It never invents places: for destinations outside the guide, it says so.
+
+Set `ANTHROPIC_API_KEY` (see `.env.example`) to plan anywhere with Claude. Guides and
+emergency numbers still come only from the verified library.
 
 ## Run it
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # production build (typecheck included)
+npm run dev      # http://localhost:3000
+npm run build
 npm run lint
 ```
-
-No API keys are needed. The AI planner runs a built-in planner that understands the
-requests above. To use Claude, copy `.env.example` to `.env.local` and set
-`ANTHROPIC_API_KEY`.
 
 ## Architecture
 
 ```
-app/                    Routes (App Router) — dashboard, planner, itinerary, packing, expenses, utilities
-app/api/ai-planner/     POST route: streams NDJSON {delta} lines + {actions}. Claude tool-use
-                        when ANTHROPIC_API_KEY is set, deterministic mock otherwise.
-components/             Shell (sidebar / bottom tabs), ChatDrawer (chat + voice), modals, widgets
-store/useTravelStore.ts Zustand store, persisted to localStorage (SSR-safe, rehydrated after mount)
-types/travel.ts         Data models (Trip, ItineraryItem, PackItem, Expense, TravelDoc, AiAction)
-data/seedTrips.ts       Pre-seeded "5 Days in Kyoto" sample trip
-lib/                    Packing generator, currency helpers, time/timezone helpers, storage bridge
-hooks/                  useSpeech (Web Speech API), useRates (cached FX), useNow (shared clock)
-public/sw.js            Service worker: network-first pages with cache fallback, cache-first assets
+app/                      Routes: / (chat or overview), /plan, /planner, /itinerary, /packing,
+                          /expenses, /utilities, /trips, /settings
+app/api/ai-planner/       Streams NDJSON (delta / actions / suggestions). Claude tool use or offline planner.
+lib/ai/mock.ts            Offline planner: parses destination, days, people, dates, style, interests
+lib/destinations.ts       Verified destination knowledge base
+components/chat/          useChat engine, ChatHome (first run), messages, composer
+components/Onboarding.tsx Splash + intro + profile
+store/useTravelStore.ts   Zustand store persisted to localStorage (trips, chats, profile)
+public/sw.js              Service worker for offline use
 ```
-
-### Moving to a real database
-
-Persistence goes through one store. To move to Prisma + Postgres or Supabase, replace the
-`persist` storage in `store/useTravelStore.ts` with API calls. The `AiAction` union is the
-contract the AI route returns, so it stays the same.
-
-## Deploy
-
-Vercel detects Next.js automatically. Push to `main` for production deploys.

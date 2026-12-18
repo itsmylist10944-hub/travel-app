@@ -71,40 +71,58 @@ export interface CheatSheet {
   phrases: { en: string; local: string; romanized: string }[];
 }
 
+/** Verified public emergency numbers for a destination. */
 export interface Emergency {
   police: string;
   ambulance: string;
   fire: string;
   touristHelpline: string;
   embassy: string;
-  medicalNotes: string;
-  hotelAddress: string;
 }
 
-export interface Trip {
-  id: string;
+export interface Profile {
+  name: string;
+  homeCity: string;
+  homeTimezone: string;
+}
+
+/** What the AI proposes before the user creates the trip. */
+export interface TripDraft {
   destination: string;
   country: string;
-  timezone: string; // IANA, destination
-  homeTimezone: string; // IANA, home
+  timezone: string;
+  currency: string;
   startDate: string; // YYYY-MM-DD
   days: number;
   travelers: number;
-  dailyBudget: number; // INR
+  dailyBudget: number; // INR, whole group
   climate: Climate;
   activities: string[];
+  items: Omit<ItineraryItem, "id">[];
+  tips: string[];
+  cheatSheet: CheatSheet | null;
+  emergency: Emergency | null;
+}
+
+export interface Trip extends TripDraft {
+  id: string;
+  homeTimezone: string;
   items: ItineraryItem[];
   packing: PackItem[];
   expenses: Expense[];
   documents: TravelDoc[];
-  tips: string[];
-  cheatSheet: CheatSheet;
-  emergency: Emergency;
   travelerNames: string[];
+  medicalNotes: string;
+  stayAddress: string;
+  createdAt: string;
 }
 
-// Every action carries a human-readable `label` shown on its Apply card.
+export type TripPatch = Partial<Pick<Trip, "startDate" | "days" | "travelers" | "dailyBudget">>;
+
+// Every action carries a human-readable `label` shown on its card.
 export type AiAction = (
+  | { type: "create_trip"; trip: TripDraft }
+  | { type: "update_trip"; patch: TripPatch }
   | { type: "add_itinerary_item"; item: Omit<ItineraryItem, "id"> }
   | { type: "move_item"; itemId: string; time: string }
   | { type: "remove_item"; itemId: string }
@@ -118,5 +136,6 @@ export interface ChatMessage {
   role: "user" | "assistant";
   text: string;
   actions?: AiAction[];
-  applied?: boolean;
+  appliedIdx?: number[]; // indexes of actions the user applied
+  suggestions?: string[]; // follow-up chips
 }

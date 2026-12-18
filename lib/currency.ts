@@ -8,6 +8,8 @@ export const FALLBACK_RATES_TO_INR: Record<string, number> = {
   THB: 2.6,
   AED: 24,
   GBP: 112,
+  SGD: 66,
+  IDR: 0.0053,
 };
 
 export const RATES_STORAGE_KEY = "apnasafar.fx.v1";

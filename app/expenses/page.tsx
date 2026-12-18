@@ -1,18 +1,26 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, Plus, RefreshCw, Trash2, WifiOff } from "lucide-react";
-import { Badge, Card, PageHeader, ProgressBar, SectionLabel, btnGhost, btnPrimary, inputCls } from "@/components/ui";
-import { useActiveTrip, useTravelStore } from "@/store/useTravelStore";
+import { ArrowRight, Plus, Receipt, RefreshCw, Trash2, WifiOff } from "lucide-react";
+import { Badge, Card, EmptyState, PageHeader, ProgressBar, RequireTrip, SectionLabel, btnGhost, btnPrimary, inputCls } from "@/components/ui";
+import { useTrip, useTravelStore } from "@/store/useTravelStore";
 import { useRates } from "@/hooks/useRates";
 import { formatCurrency, formatINR, toInr } from "@/lib/currency";
 import type { Expense, ExpenseCategory } from "@/types/travel";
 
-const CURRENCIES = ["INR", "JPY", "USD", "EUR", "THB", "AED", "GBP"];
+const CURRENCIES = ["INR", "JPY", "THB", "IDR", "AED", "SGD", "EUR", "GBP", "USD"];
 const CATEGORIES: ExpenseCategory[] = ["Food", "Stay", "Transport", "Activities", "Shopping", "Misc"];
 
 export default function ExpensesPage() {
-  const trip = useActiveTrip();
+  return (
+    <RequireTrip>
+      <ExpensesView />
+    </RequireTrip>
+  );
+}
+
+function ExpensesView() {
+  const trip = useTrip();
   const addExpense = useTravelStore((s) => s.addExpense);
   const deleteExpense = useTravelStore((s) => s.deleteExpense);
   const { toInr: rates, updatedAt, refreshing, error, refresh } = useRates();
@@ -56,7 +64,7 @@ export default function ExpensesPage() {
           </div>
         </Card>
 
-        <CurrencyConverter rates={rates} />
+        <CurrencyConverter rates={rates} local={trip.currency} />
       </section>
 
       {/* Per-day budget */}
@@ -117,8 +125,10 @@ export default function ExpensesPage() {
       {/* Log */}
       <section>
         <SectionLabel>Expenses</SectionLabel>
+        {trip.expenses.length === 0 ? (
+          <EmptyState icon={Receipt} title="No expenses yet" body="Log what you spend below, in any currency. Totals convert to ₹ and split automatically." />
+        ) : (
         <Card className="divide-y divide-line overflow-hidden">
-          {trip.expenses.length === 0 && <p className="px-5 py-8 text-center text-sm text-ink-3">No expenses yet.</p>}
           {trip.expenses.map((e) => (
             <div key={e.id} className="flex items-center gap-4 px-4 py-3.5 sm:px-5">
               <div className="min-w-0 flex-1">
@@ -137,11 +147,13 @@ export default function ExpensesPage() {
             </div>
           ))}
         </Card>
+        )}
       </section>
 
       <AddExpense
         travelers={trip.travelerNames}
         days={trip.days}
+        currency={trip.currency}
         onAdd={(e) => addExpense(e)}
       />
 
@@ -160,15 +172,17 @@ export default function ExpensesPage() {
 function AddExpense({
   travelers,
   days,
+  currency: localCurrency,
   onAdd,
 }: {
   travelers: string[];
   days: number;
+  currency: string;
   onAdd: (e: Omit<Expense, "id">) => void;
 }) {
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
-  const [currency, setCurrency] = useState("JPY");
+  const [currency, setCurrency] = useState(localCurrency);
   const [category, setCategory] = useState<ExpenseCategory>("Food");
   const [paidBy, setPaidBy] = useState(travelers[0] ?? "");
   const [split, setSplit] = useState<string[]>(travelers);
@@ -227,9 +241,9 @@ function AddExpense({
   );
 }
 
-function CurrencyConverter({ rates }: { rates: Record<string, number> }) {
+function CurrencyConverter({ rates, local }: { rates: Record<string, number>; local: string }) {
   const [amount, setAmount] = useState("1000");
-  const [from, setFrom] = useState("JPY");
+  const [from, setFrom] = useState(local === "INR" ? "USD" : local);
   const [to, setTo] = useState("INR");
   const value = Number(amount) || 0;
   const inr = toInr(value, from, rates);
