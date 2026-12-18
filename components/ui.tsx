@@ -1,0 +1,123 @@
+"use client";
+
+import { motion, AnimatePresence } from "framer-motion";
+import { X } from "lucide-react";
+import type { ReactNode } from "react";
+
+export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={`rounded-2xl border border-line bg-surface shadow-card ${className}`}>{children}</div>
+  );
+}
+
+export function PageHeader({
+  eyebrow,
+  title,
+  action,
+}: {
+  eyebrow?: string;
+  title: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex items-end justify-between gap-4 pb-6">
+      <div className="min-w-0">
+        {eyebrow && <p className="text-xs font-medium uppercase tracking-[0.14em] text-ink-3">{eyebrow}</p>}
+        <h1 className="mt-1 truncate text-[26px] font-semibold tracking-tight text-ink sm:text-[30px]">{title}</h1>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function SectionLabel({ children }: { children: ReactNode }) {
+  return <h2 className="mb-3 text-[13px] font-medium text-ink-2">{children}</h2>;
+}
+
+type Tone = "neutral" | "accent" | "success" | "warn" | "info" | "danger";
+const TONES: Record<Tone, string> = {
+  neutral: "bg-surface-2 text-ink-2",
+  accent: "bg-accent-soft text-accent",
+  success: "bg-success-soft text-success",
+  warn: "bg-warn-soft text-warn",
+  info: "bg-info-soft text-info",
+  danger: "bg-danger-soft text-danger",
+};
+
+export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: Tone }) {
+  return (
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium ${TONES[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
+export function ProgressBar({ value, max = 100, tone = "accent" }: { value: number; max?: number; tone?: "accent" | "warn" | "danger" }) {
+  const pct = Math.min(100, Math.max(0, (value / Math.max(max, 1)) * 100));
+  const color = tone === "danger" ? "bg-danger" : tone === "warn" ? "bg-warn" : "bg-accent";
+  return (
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+      <motion.div
+        className={`h-full rounded-full ${color}`}
+        initial={{ width: 0 }}
+        animate={{ width: `${pct}%` }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      />
+    </div>
+  );
+}
+
+export function Modal({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
+            className="max-h-[88dvh] w-full overflow-y-auto rounded-t-3xl border border-line bg-surface p-6 shadow-card sm:max-w-lg sm:rounded-3xl"
+            initial={{ y: 40, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 40, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-5 flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-ink">{title}</h3>
+              <button onClick={onClose} aria-label="Close" className="rounded-full p-1.5 text-ink-2 hover:bg-surface-2">
+                <X size={18} />
+              </button>
+            </div>
+            {children}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export const inputCls =
+  "w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none";
+
+export const btnPrimary =
+  "inline-flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition hover:opacity-90 active:scale-[0.98] disabled:opacity-40";
+
+export const btnGhost =
+  "inline-flex items-center justify-center gap-2 rounded-full border border-line px-3.5 py-2 text-sm font-medium text-ink transition hover:bg-surface-2 active:scale-[0.98]";

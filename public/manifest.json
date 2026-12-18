@@ -1,0 +1,15 @@
+{
+  "name": "Apnasafar Travel",
+  "short_name": "Apnasafar",
+  "description": "AI travel companion with itinerary, packing, expenses, documents and SOS — offline-first.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f6f4",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
