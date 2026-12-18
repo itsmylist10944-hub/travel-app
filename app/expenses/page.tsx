@@ -44,7 +44,8 @@ function ExpensesView() {
 
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Multi-currency · offline" title="Expenses" />
+      <PageHeader eyebrow="Multi-currency · offline" title="Trip"
+        accent="money" />
 
       {/* Summary */}
       <section className="grid gap-4 md:grid-cols-3">

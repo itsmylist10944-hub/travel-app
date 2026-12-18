@@ -56,7 +56,8 @@ function UtilitiesView() {
 
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow={`${trip.destination} · works offline`} title="Guide & SOS" />
+      <PageHeader eyebrow={`${trip.destination} · works offline`} title="Guide &"
+        accent="SOS" />
       <div className="inline-flex rounded-full border border-line bg-surface p-1 shadow-card">
         {TABS.map((t) => (
           <button

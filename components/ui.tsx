@@ -7,15 +7,24 @@ import type { ReactNode } from "react";
 import { useActiveTrip } from "@/store/useTravelStore";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-3xl border border-line bg-surface shadow-card ${className}`}>{children}</div>;
+  return <div className={`glass-card rounded-[24px] ${className}`}>{children}</div>;
 }
 
-export function PageHeader({ eyebrow, title, action }: { eyebrow?: string; title: string; action?: ReactNode }) {
+/** Serif page title; `accent` renders as the italic coral word, e.g. title="Your" accent="trips". */
+export function PageHeader({ eyebrow, title, accent, action }: { eyebrow?: string; title: string; accent?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 pb-2">
       <div className="min-w-0">
-        {eyebrow && <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-3">{eyebrow}</p>}
-        <h1 className="mt-1 text-[28px] font-bold leading-tight tracking-tight text-ink sm:text-[34px]">{title}</h1>
+        {eyebrow && <p className="text-[13px] font-medium text-ink-3">{eyebrow}</p>}
+        <h1 className="display mt-0.5 text-[28px] text-ink sm:text-[32px]">
+          {title}
+          {accent && (
+            <>
+              {" "}
+              <em>{accent}</em>
+            </>
+          )}
+        </h1>
       </div>
       {action}
     </div>
@@ -25,7 +34,7 @@ export function PageHeader({ eyebrow, title, action }: { eyebrow?: string; title
 export function SectionLabel({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="text-[13px] font-semibold text-ink-2">{children}</h2>
+      <h2 className="text-[19px] font-semibold tracking-tight text-ink">{children}</h2>
       {action}
     </div>
   );
@@ -114,8 +123,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center rounded-3xl border border-dashed border-line px-6 py-12 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-2 text-ink-2">
+    <div className="glass-card flex flex-col items-center rounded-[24px] px-6 py-12 text-center">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent">
         <Icon size={20} />
       </span>
       <p className="mt-4 text-[15px] font-semibold">{title}</p>
@@ -146,13 +155,13 @@ export function RequireTrip({ children, title, body }: { children: ReactNode; ti
 }
 
 export const inputCls =
-  "w-full rounded-2xl border border-line bg-surface-2 px-4 py-3 text-[15px] text-ink placeholder:text-ink-3 transition focus:border-accent focus:bg-surface focus:outline-none";
+  "w-full rounded-2xl border border-line bg-surface px-4 py-3 text-[15px] text-ink placeholder:text-ink-3 transition focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/10";
 
 export const btnPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-bg transition hover:opacity-90 active:scale-[0.98] disabled:opacity-40";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-bg transition hover:opacity-90 active:scale-[0.98] disabled:opacity-40";
 
 export const btnAccent =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition hover:opacity-90 active:scale-[0.98] disabled:opacity-40";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:opacity-90 active:scale-[0.98] disabled:opacity-40";
 
 export const btnGhost =
-  "inline-flex items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface-2 active:scale-[0.98] disabled:opacity-40";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-surface px-5 py-3 text-sm font-semibold text-ink shadow-card transition hover:bg-surface-2 active:scale-[0.98] disabled:opacity-40";

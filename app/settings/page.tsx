@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Moon, Sun, Sparkles, Trash2, Volume2, RotateCcw, Cpu } from "lucide-react";
 import { Card, Modal, PageHeader, SectionLabel, btnGhost, inputCls } from "@/components/ui";
 import { useTravelStore } from "@/store/useTravelStore";
+import { PHOTOS } from "@/lib/photos";
 
 const CITIES = ["Hyderabad", "Bengaluru", "Mumbai", "Delhi", "Chennai", "Kolkata", "Pune", "Ahmedabad", "Jaipur", "Kochi", "Somewhere else in India"];
 
@@ -35,7 +36,8 @@ export default function SettingsPage() {
           <ArrowLeft size={16} /> Back
         </Link>
       )}
-      <PageHeader eyebrow="Preferences" title="Settings" />
+      <PageHeader eyebrow="Preferences" title="Your"
+        accent="settings" />
 
       <section>
         <SectionLabel>You</SectionLabel>
@@ -113,6 +115,23 @@ export default function SettingsPage() {
             </button>
           </Row>
         </Card>
+      </section>
+
+      <section>
+        <SectionLabel>Photo credits</SectionLabel>
+        <Card className="divide-y divide-line/70">
+          {Object.entries(PHOTOS).map(([key, p]) => (
+            <a key={key} href={p.source} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 px-5 py-3 text-[13px] hover:bg-surface-2/60">
+              <span className="min-w-0">
+                <span className="font-semibold capitalize">{key}</span>
+                <span className="text-ink-3"> · {p.subject}</span>
+                <span className="block truncate text-ink-2">{p.author}</span>
+              </span>
+              <span className="shrink-0 text-[11px] font-medium text-ink-3">{p.license}</span>
+            </a>
+          ))}
+        </Card>
+        <p className="mt-2 text-xs text-ink-3">Images from Wikimedia Commons, used under their Creative Commons licences.</p>
       </section>
 
       <p className="text-center text-xs text-ink-3">Apnasafar · Your data stays on this device.</p>

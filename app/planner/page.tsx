@@ -31,7 +31,8 @@ function PlannerView() {
     <div className="space-y-6">
       <PageHeader
         eyebrow={`Planning ${trip.destination}`}
-        title="AI Planner"
+        title="Ask your"
+        accent="companion"
         action={
           <Link href="/plan" className={btnGhost}>
             <Plus size={16} /> New trip

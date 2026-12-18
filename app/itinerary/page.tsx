@@ -59,7 +59,8 @@ function ItineraryView() {
     <div className="space-y-8">
       <PageHeader
         eyebrow={`${trip.destination} · ${trip.days} days`}
-        title="Itinerary"
+        title="Day by"
+        accent="day"
         action={
           <div className="flex gap-2">
             <button onClick={() => setImporting(true)} className={btnGhost}>

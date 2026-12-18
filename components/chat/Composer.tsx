@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowUp, Mic, Square } from "lucide-react";
 import { useState } from "react";
 import { useSpeechRecognition } from "@/hooks/useSpeech";
+import { Orb } from "@/components/brand";
 
 /** Message box with voice input. `large` is the hero version on the chat home. */
 export function Composer({
@@ -34,7 +35,7 @@ export function Composer({
   return (
     <div className="w-full">
       {(listening || error) && (
-        <div className={`mb-2 flex items-center gap-3 rounded-2xl px-4 py-2.5 text-sm ${error ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent"}`}>
+        <div className={`mb-2 flex items-center gap-3 rounded-full px-4 py-2.5 text-sm ${error ? "bg-danger-soft text-danger" : "bg-ink text-bg"}`}>
           {listening && <Waveform />}
           <span className="truncate">{error ?? (interim || "Listening… tell me about your trip")}</span>
         </div>
@@ -44,10 +45,15 @@ export function Composer({
           e.preventDefault();
           submit();
         }}
-        className={`flex items-end gap-2 border border-line bg-surface shadow-card transition focus-within:border-accent ${
-          large ? "rounded-[28px] p-2.5 pl-5" : "rounded-[24px] p-2 pl-4"
+        className={`flex items-end gap-2 border border-line/80 bg-surface shadow-card transition focus-within:border-ink ${
+          large ? "rounded-[30px] p-2" : "rounded-[26px] p-2 pl-4"
         }`}
       >
+        {large && (
+          <span className="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center">
+            <Orb size={34} active={listening || busy} />
+          </span>
+        )}
         <textarea
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -96,7 +102,7 @@ function Waveform() {
       {[0, 1, 2, 3, 4].map((i) => (
         <motion.span
           key={i}
-          className="w-[3px] rounded-full bg-accent"
+          className="w-[3px] rounded-full bg-lime"
           initial={{ height: "40%" }}
           animate={{ height: ["30%", "100%", "40%"] }}
           transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.12, ease: "easeInOut" }}

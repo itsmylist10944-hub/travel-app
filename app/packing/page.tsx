@@ -116,7 +116,8 @@ function PackingView() {
     <div className="space-y-8">
       <PageHeader
         eyebrow="Weather & bag aware"
-        title="Packing"
+        title="Pack"
+        accent="light"
         action={
           <button onClick={regeneratePacking} className={btnPrimary}>
             <Sparkles size={15} /> Auto-generate

@@ -1,9 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, CalendarDays, Check, Plus, Users, Wallet, CloudSun } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, Plus, Wallet, CloudSun } from "lucide-react";
 import Link from "next/link";
-import { Orb, TripCover } from "@/components/brand";
+import { ArrowCircle, Orb, PhotoCover } from "@/components/brand";
 import { rangeLabel } from "@/lib/time";
 import { formatINR } from "@/lib/currency";
 import type { AiAction, ChatMessage, TripDraft } from "@/types/travel";
@@ -158,18 +158,25 @@ function TripProposal({ draft, created, onCreate }: { draft: TripDraft; created:
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="overflow-hidden rounded-3xl border border-line bg-surface shadow-card"
     >
-      <TripCover name={draft.destination} className="h-32">
-        <div className="flex h-full flex-col justify-end p-5 text-white">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/80">{draft.country}</p>
-          <p className="text-2xl font-bold tracking-tight">{draft.destination}</p>
+      <PhotoCover name={draft.destination} className="h-52" sizes="(max-width: 640px) 100vw, 600px">
+        <div className="flex h-full flex-col justify-between p-5 text-white">
+          <div className="flex flex-wrap gap-1.5">
+            <span className="glass rounded-full px-3 py-1 text-[11px] font-semibold">{rangeLabel(draft.startDate, draft.days)}</span>
+            <span className="glass rounded-full px-3 py-1 text-[11px] font-semibold">
+              {draft.travelers} {draft.travelers === 1 ? "traveller" : "travellers"}
+            </span>
+          </div>
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/80">{draft.country}</p>
+            <p className="display text-[40px] text-white">{draft.destination}</p>
+          </div>
         </div>
-      </TripCover>
+      </PhotoCover>
 
-      <div className="grid grid-cols-2 gap-px border-b border-line bg-line sm:grid-cols-4">
-        <Fact icon={CalendarDays} label="Dates" value={rangeLabel(draft.startDate, draft.days)} />
-        <Fact icon={Users} label="Travellers" value={String(draft.travelers)} />
+      <div className="grid grid-cols-3 gap-px border-b border-line bg-line">
         <Fact icon={Wallet} label="Per day" value={`≈ ${formatINR(draft.dailyBudget)}`} />
         <Fact icon={CloudSun} label="Weather" value={draft.climate} />
+        <Fact icon={CalendarDays} label="Plans" value={`${draft.items.length} stops`} />
       </div>
 
       <ol className="space-y-3 p-5">
@@ -190,8 +197,8 @@ function TripProposal({ draft, created, onCreate }: { draft: TripDraft; created:
             <Check size={16} /> Trip created · Open it <ArrowRight size={15} />
           </Link>
         ) : (
-          <button onClick={onCreate} className="flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3 text-sm font-semibold text-accent-ink transition hover:opacity-90 active:scale-[0.99]">
-            Create trip <ArrowRight size={15} />
+          <button onClick={onCreate} className="flex w-full items-center justify-between rounded-full bg-ink py-1.5 pl-6 pr-1.5 text-[15px] font-semibold text-bg transition hover:opacity-90 active:scale-[0.99]">
+            Create trip <ArrowCircle size={40} />
           </button>
         )}
       </div>

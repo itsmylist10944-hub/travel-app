@@ -6,7 +6,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Plus, Trash2 } from "lucide-react";
 import { Modal, PageHeader, RequireTrip, btnGhost, btnPrimary } from "@/components/ui";
-import { TripCover } from "@/components/brand";
+import { ArrowCircle, PhotoCover } from "@/components/brand";
 import { useTravelStore } from "@/store/useTravelStore";
 import { rangeLabel } from "@/lib/time";
 import type { Trip } from "@/types/travel";
@@ -33,7 +33,8 @@ function TripsView() {
     <div className="space-y-8">
       <PageHeader
         eyebrow={`${trips.length} ${trips.length === 1 ? "trip" : "trips"}`}
-        title="Your trips"
+        title="Your"
+        accent="trips"
         action={
           <Link href="/plan" className={btnPrimary}>
             <Plus size={16} /> New trip
@@ -50,7 +51,7 @@ function TripsView() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
-              className={`group overflow-hidden rounded-3xl border bg-surface shadow-card transition ${active ? "border-accent" : "border-line"}`}
+              className="group overflow-hidden rounded-[30px] bg-surface shadow-card transition hover:shadow-float"
             >
               <button
                 className="block w-full text-left"
@@ -59,26 +60,29 @@ function TripsView() {
                   router.push("/");
                 }}
               >
-                <TripCover name={t.destination} className="h-40">
+                <PhotoCover name={t.destination} className="h-[300px]" sizes="(max-width: 640px) 100vw, 380px" priority={i < 2}>
                   <div className="flex h-full flex-col justify-between p-5 text-white">
-                    <div className="flex justify-end">
+                    <div className="flex justify-between">
+                      <span className="glass rounded-full px-3 py-1 text-[11px] font-semibold">{rangeLabel(t.startDate, t.days)}</span>
                       {active && (
-                        <span className="flex items-center gap-1 rounded-full bg-white/25 px-2.5 py-1 text-[11px] font-bold backdrop-blur-md">
-                          <Check size={12} /> Current
+                        <span className="flex items-center gap-1 rounded-full bg-lime px-2.5 py-1 text-[11px] font-bold text-lime-ink">
+                          <Check size={12} strokeWidth={3} /> Current
                         </span>
                       )}
                     </div>
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/80">{t.country}</p>
-                      <p className="text-2xl font-bold tracking-tight">{t.destination}</p>
+                      <p className="text-[13px] font-medium text-white/85">{t.country}</p>
+                      <p className="display text-[40px] text-white">{t.destination}</p>
+                      <span className="glass mt-4 flex items-center justify-between rounded-full py-1.5 pl-5 pr-1.5 text-sm font-semibold">
+                        Open trip <ArrowCircle size={34} tone="white" />
+                      </span>
                     </div>
                   </div>
-                </TripCover>
+                </PhotoCover>
               </button>
               <div className="flex items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0 text-sm">
-                  <p className="font-semibold">{rangeLabel(t.startDate, t.days)}</p>
-                  <p className="text-ink-3">
+                  <p className="text-ink-2">
                     {t.days} days · {t.items.length} plans · {t.travelers} {t.travelers === 1 ? "traveller" : "travellers"}
                   </p>
                 </div>
