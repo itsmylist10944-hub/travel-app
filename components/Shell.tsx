@@ -145,7 +145,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Mobile nav (reference: white glass pill, active tab as a grey pill with label, blue AI button beside it) */}
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 px-4 pb-4 md:hidden" aria-label="Main">
+      <nav className="safe-bottom fixed inset-x-0 bottom-4 z-30 px-4 pb-4 md:hidden" aria-label="Main">
         <div className="mx-auto flex max-w-md items-center gap-3">
           <div className="glass-card flex h-[62px] flex-1 items-center justify-between rounded-full px-2 shadow-float">
             {TABS.map(({ href, label, icon: Icon }) => {
