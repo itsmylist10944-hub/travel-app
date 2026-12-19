@@ -146,7 +146,7 @@ function ToolChip({ tool, onExecute }: { tool: any; onExecute: (data: any) => vo
 }
 
 /** Main advanced chat system */
-export function AdvancedChatSystem() {
+export function AdvancedChatSystem({ compact }: { compact?: boolean } = {}) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
@@ -222,17 +222,19 @@ export function AdvancedChatSystem() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-bg via-bg to-accent-soft/15">
-      {/* Aurora BG */}
-      <div className="fixed inset-0 opacity-20 pointer-events-none overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-96 h-96 bg-accent blur-3xl rounded-full opacity-40" />
-        <div className="absolute top-1/2 -left-40 w-80 h-80 bg-accent-2 blur-3xl rounded-full opacity-30" />
-      </div>
+    <div className={`flex flex-col ${compact ? 'h-full' : 'min-h-screen bg-gradient-to-b from-bg via-bg to-accent-soft/15'}`}>
+      {/* Aurora BG - only on full page */}
+      {!compact && (
+        <div className="fixed inset-0 opacity-20 pointer-events-none overflow-hidden">
+          <div className="absolute -top-40 -right-40 w-96 h-96 bg-accent blur-3xl rounded-full opacity-40" />
+          <div className="absolute top-1/2 -left-40 w-80 h-80 bg-accent-2 blur-3xl rounded-full opacity-30" />
+        </div>
+      )}
 
       {/* Chat */}
-      <div className="relative flex-1 flex flex-col max-w-3xl mx-auto w-full px-4 sm:px-6 py-8">
+      <div className={`relative flex-1 flex flex-col ${compact ? '' : 'max-w-3xl mx-auto w-full'} ${compact ? 'px-3 py-3' : 'px-4 sm:px-6 py-8'}`}>
         {/* Messages */}
-        <div className="flex-1 space-y-5 overflow-y-auto pb-8">
+        <div className={`flex-1 overflow-y-auto ${compact ? 'space-y-3 pb-4' : 'space-y-5 pb-8'}`}>
           <AnimatePresence>
             {messages.map((msg) => (
               <motion.div
@@ -281,22 +283,22 @@ export function AdvancedChatSystem() {
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex gap-3 mt-8 sticky bottom-0"
+          className={`flex gap-3 ${compact ? 'mt-3 sticky bottom-0' : 'mt-8 sticky bottom-0'}`}
         >
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-            placeholder="Tell me about your dream trip..."
-            className="flex-1 glass-card rounded-full px-6 py-3 text-sm placeholder-ink-3 outline-none focus:ring-2 focus:ring-accent/50"
+            placeholder={compact ? "Tell me..." : "Tell me about your dream trip..."}
+            className={`flex-1 glass-card rounded-full px-6 ${compact ? 'py-2 text-xs' : 'py-3 text-sm'} placeholder-ink-3 outline-none focus:ring-2 focus:ring-accent/50`}
           />
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={handleSend}
             disabled={isThinking || !input.trim()}
-            className="h-11 w-11 rounded-full bg-accent text-white flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50 flex-shrink-0"
+            className={`rounded-full bg-accent text-white flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow disabled:opacity-50 flex-shrink-0 ${compact ? 'h-9 w-9' : 'h-11 w-11'}`}
           >
-            <Upload size={18} />
+            <Upload size={compact ? 16 : 18} />
           </motion.button>
         </motion.div>
       </div>

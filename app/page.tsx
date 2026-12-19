@@ -1,8 +1,7 @@
 "use client";
 
-import { AdvancedChatSystem } from "@/components/chat/AdvancedChatSystem";
+import { Dashboard } from "@/components/Dashboard";
 
 export default function HomePage() {
-  // AI-first chat system with intra-turn interactions
-  return <AdvancedChatSystem />;
+  return <Dashboard />;
 }

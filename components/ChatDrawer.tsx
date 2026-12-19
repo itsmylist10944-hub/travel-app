@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useActiveTrip, useTravelStore } from "@/store/useTravelStore";
 import { Orb } from "@/components/brand";
+import { AdvancedChatSystem } from "@/components/chat/AdvancedChatSystem";
 import { useChat } from "@/components/chat/useChat";
 import { ChatMessages } from "@/components/chat/ChatMessages";
 import { Composer } from "@/components/chat/Composer";
@@ -35,25 +36,27 @@ export function ChatDrawer() {
           <motion.aside
             role="dialog"
             aria-label="AI travel companion"
-            className="fixed inset-x-0 bottom-0 z-50 flex h-[88dvh] flex-col overflow-hidden rounded-t-[28px] border-t border-line bg-bg shadow-float md:inset-y-3 md:left-auto md:right-3 md:h-auto md:w-[460px] md:rounded-[28px] md:border"
+            className="fixed inset-x-0 bottom-0 z-50 flex h-[88dvh] flex-col overflow-hidden rounded-t-[28px] border-t border-line bg-bg shadow-float md:inset-y-3 md:left-auto md:right-3 md:h-[90dvh] md:w-[520px] md:rounded-[28px] md:border"
             initial={{ y: "100%", opacity: 0.6 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: "100%", opacity: 0.6 }}
             transition={{ type: "spring", stiffness: 380, damping: 40 }}
           >
-            <div className="flex items-center justify-between px-5 pb-3 pt-4">
+            <div className="flex items-center justify-between px-5 pb-3 pt-4 border-b border-line/50">
               <div className="flex items-center gap-3">
                 <Orb size={28} />
                 <div>
-                  <p className="text-sm font-bold tracking-tight">Travel companion</p>
-                  <p className="text-xs text-ink-3">Talk or type to change your trip</p>
+                  <p className="text-sm font-bold tracking-tight">AI Travel Companion</p>
+                  <p className="text-xs text-ink-3">Plan your trip with AI</p>
                 </div>
               </div>
               <button onClick={() => setOpen(false)} aria-label="Close" className="rounded-full p-2 text-ink-2 hover:bg-surface-2">
                 <X size={18} />
               </button>
             </div>
-            <ChatPanel />
+            <div className="flex-1 overflow-hidden flex flex-col">
+              <AdvancedChatSystem compact />
+            </div>
           </motion.aside>
         </>
       )}
@@ -61,9 +64,9 @@ export function ChatDrawer() {
   );
 }
 
-const TRIP_STARTERS = ["Ideas for day 2", "It’ll rain on day 1", "Packing list for this weather", "Local safety tips"];
+const TRIP_STARTERS = ["Ideas for day 2", "It'll rain on day 1", "Packing list for this weather", "Local safety tips"];
 
-/** Conversation about the active trip (drawer + AI Planner page). */
+/** Chat panel for dedicated planner page */
 export function ChatPanel() {
   const trip = useActiveTrip();
   const router = useRouter();
