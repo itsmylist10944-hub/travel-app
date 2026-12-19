@@ -1,5 +1,14 @@
 "use client";
 
+export default function HomePage() {
+  return (
+    <div style={{ padding: "40px", textAlign: "center", fontSize: "24px", fontWeight: "bold", color: "#2f6cf0" }}>
+      ✅ HOME PAGE - AI CHAT SHOULD NOT BE HERE
+    </div>
+  );
+}
+
+/*
 import { motion } from "framer-motion";
 import { Sparkles, CalendarDays, Luggage, Wallet } from "@/components/icons";
 import { useTravelStore } from "@/store/useTravelStore";
@@ -129,3 +138,4 @@ export default function HomePage() {
     </motion.div>
   );
 }
+*/
