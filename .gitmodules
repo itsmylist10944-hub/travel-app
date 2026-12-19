@@ -1,0 +1,3 @@
+[submodule "libs/react-bits"]
+	path = libs/react-bits
+	url = https://github.com/DavidHDev/react-bits.git
