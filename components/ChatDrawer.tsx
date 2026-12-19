@@ -22,6 +22,9 @@ export function ChatDrawer() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, setOpen]);
 
+  // Don't render anything if not explicitly opened
+  if (!open) return null;
+
   return (
     <AnimatePresence>
       {open && (
