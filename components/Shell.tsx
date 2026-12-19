@@ -190,7 +190,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
 
-      <ChatDrawer />
+      {!isHome && <ChatDrawer />}
     </div>
   );
 }
