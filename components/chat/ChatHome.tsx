@@ -133,7 +133,7 @@ export function ChatHome() {
           </section>
 
           {/* AI Insight style card */}
-          <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="glass-card rounded-[26px] p-5">
+          <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="glass-card rounded-[26px] p-5 blur-enter">
             <div className="flex items-start gap-3">
               <Orb size={40} active={voice.listening} />
               <div className="min-w-0">
@@ -146,13 +146,13 @@ export function ChatHome() {
               </div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2.5">
-              <button onClick={() => send("Plan 3 days in Coorg for 2, nature and cafés")} className="rounded-full bg-ink py-3 text-sm font-semibold text-bg active:scale-[0.98]">
+              <button onClick={() => send("Plan 3 days in Coorg for 2, nature and cafés")} className="lift rounded-full bg-ink py-3 text-sm font-semibold text-bg active:scale-[0.98]">
                 Try an example
               </button>
               <button
                 onClick={() => (voice.listening ? voice.stop() : voice.start())}
                 disabled={!voice.supported}
-                className="rounded-full bg-surface py-3 text-sm font-semibold text-ink shadow-card ring-1 ring-line/60 active:scale-[0.98] disabled:opacity-40"
+                className="lift rounded-full bg-surface py-3 text-sm font-semibold text-ink shadow-card ring-1 ring-line/60 active:scale-[0.98] disabled:opacity-40"
               >
                 {voice.listening ? "Stop" : "Ask by voice"}
               </button>
@@ -168,9 +168,10 @@ export function ChatHome() {
                 <button
                   key={label}
                   onClick={() => send(prompt)}
-                  className={`lift flex flex-col items-center gap-2 rounded-[20px] px-1 py-3.5 text-center ${
+                  className={`lift blur-enter flex flex-col items-center gap-2 rounded-[20px] px-1 py-3.5 text-center transition-all ${
                     i === 0 ? "bg-accent-soft ring-1 ring-accent/40" : "glass-card"
                   }`}
+                  style={{ animationDelay: `${i * 0.08}s` }}
                 >
                   <span className={`flex h-9 w-9 items-center justify-center rounded-full ${i === 0 ? "bg-white text-accent" : "bg-surface-2 text-ink-2"}`}>
                     <Icon size={17} />
@@ -199,7 +200,7 @@ export function ChatHome() {
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ type: "spring", stiffness: 380, damping: 32, delay: Math.min(i, 6) * 0.035 }}
                 >
-                  <div className="glass-card lift flex items-center gap-4 rounded-[22px] p-2.5 pr-4">
+                  <div className="glass-card lift depth-enter flex items-center gap-4 rounded-[22px] p-2.5 pr-4">
                     <PhotoCover name={d.name} className="h-[92px] w-[92px] shrink-0 rounded-[18px]" shade="none" sizes="100px" priority={i < 3} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[16px] font-semibold">{d.name}</p>
