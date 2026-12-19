@@ -7,18 +7,19 @@ import { Card, SectionLabel, EmptyState, btnPrimary } from "@/components/ui";
 import { Avatar, Orb, PhotoCover, PhotoCredit } from "@/components/brand";
 import { WorldClock } from "@/components/WorldClock";
 import { CountUp } from "@/components/motion";
-import { ChatHome } from "@/components/chat/ChatHome";
+import { ChatFirst } from "@/components/chat/ChatFirst";
 import { useTravelStore, useTrip } from "@/store/useTravelStore";
 import { useEffect } from "react";
 import { useNow } from "@/hooks/useNow";
 import { useRates } from "@/hooks/useRates";
 import { daysUntil, addDays, prettyDate, rangeLabel, timeKey } from "@/lib/time";
 import { formatINR, toInr } from "@/lib/currency";
+import { DESTINATIONS } from "@/lib/destinations";
 
 export default function HomePage() {
   const hasTrips = useTravelStore((s) => s.trips.length > 0);
-  // AI chat is the starting point until the first trip exists.
-  return hasTrips ? <Dashboard /> : <ChatHome />;
+  // AI chat-first is the starting point for all users now
+  return <ChatFirst initialDestinations={DESTINATIONS} />;
 }
 
 const DAY_CROPS = ["50% 50%", "15% 40%", "85% 60%", "50% 15%", "30% 80%", "70% 30%", "50% 90%"];
