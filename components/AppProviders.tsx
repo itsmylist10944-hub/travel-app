@@ -4,6 +4,7 @@ import { AnimatePresence } from "framer-motion";
 import { useEffect } from "react";
 import { useTravelStore } from "@/store/useTravelStore";
 import { Onboarding, Splash } from "@/components/Onboarding";
+import { Toaster } from "@/components/Toaster";
 
 // Loads saved data after mount (avoids SSR mismatch), applies the theme,
 // registers the service worker, and gates first-run users through onboarding.
@@ -27,14 +28,17 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AnimatePresence mode="wait">
-      {!hydrated ? (
-        <Splash key="splash" />
-      ) : !onboarded ? (
-        <Onboarding key="onboarding" />
-      ) : (
-        <div key="app">{children}</div>
-      )}
-    </AnimatePresence>
+    <>
+      <AnimatePresence mode="wait">
+        {!hydrated ? (
+          <Splash key="splash" />
+        ) : !onboarded ? (
+          <Onboarding key="onboarding" />
+        ) : (
+          <div key="app">{children}</div>
+        )}
+      </AnimatePresence>
+      <Toaster />
+    </>
   );
 }

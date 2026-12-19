@@ -18,7 +18,7 @@ import {
   Map,
   Settings,
   Plus,
-} from "lucide-react";
+} from "@/components/icons";
 import { useState } from "react";
 import { useTravelStore, useActiveTrip } from "@/store/useTravelStore";
 import { ChatDrawer } from "@/components/ChatDrawer";
@@ -159,17 +159,34 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   className={`relative flex h-[46px] items-center justify-center gap-1.5 rounded-full transition-[padding] ${active ? "px-4 text-ink" : "w-[46px] text-ink-2"}`}
                 >
                   {active && <motion.span layoutId="tab-active" className="absolute inset-0 rounded-full bg-surface-2" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-                  <span className="relative flex">
+                  <motion.span className="relative flex" whileTap={{ scale: 0.8 }} animate={active ? { y: [0, -3, 0] } : { y: 0 }} transition={{ duration: 0.35 }}>
                     <Icon size={19} />
-                  </span>
-                  {active && <span className="relative text-[13px] font-semibold">{label}</span>}
+                  </motion.span>
+                  {active && (
+                    <motion.span
+                      className="relative text-[13px] font-semibold"
+                      initial={{ opacity: 0, x: -6 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.08, duration: 0.25 }}
+                    >
+                      {label}
+                    </motion.span>
+                  )}
                 </Link>
               );
             })}
           </div>
-          <button onClick={() => setChatOpen(true)} aria-label="Open AI travel companion" className="rounded-full active:scale-95">
+          <motion.button
+            onClick={() => setChatOpen(true)}
+            aria-label="Open AI travel companion"
+            className="rounded-full"
+            whileTap={{ scale: 0.88, rotate: -8 }}
+            initial={{ scale: 0, rotate: -90 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.15 }}
+          >
             <Orb size={62} />
-          </button>
+          </motion.button>
         </div>
       </nav>
 

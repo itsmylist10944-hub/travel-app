@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowUp, Mic, Square } from "lucide-react";
+import { ArrowUp, Mic, Square } from "@/components/icons";
 import { useState } from "react";
 import { useSpeechRecognition } from "@/hooks/useSpeech";
 import { Orb } from "@/components/brand";
@@ -80,7 +80,7 @@ export function Composer({
               listening ? "bg-danger text-white" : "text-ink-2 hover:bg-surface-2"
             }`}
           >
-            {listening ? <Square size={14} fill="currentColor" /> : <Mic size={19} />}
+            {listening ? <Square size={16} strokeWidth={2.2} /> : <Mic size={19} />}
           </button>
         )}
         <button

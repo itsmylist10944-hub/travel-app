@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Plus, Trash2 } from "lucide-react";
+import { Check, Plus, Trash2 } from "@/components/icons";
 import { Modal, PageHeader, RequireTrip, btnGhost, btnPrimary } from "@/components/ui";
 import { ArrowCircle, PhotoCover } from "@/components/brand";
 import { useTravelStore } from "@/store/useTravelStore";

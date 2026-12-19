@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, Volume2 } from "lucide-react";
+import { Plus, Volume2 } from "@/components/icons";
 import { ChatPanel } from "@/components/ChatDrawer";
 import { Card, PageHeader, RequireTrip, btnGhost } from "@/components/ui";
 import { useTrip, useTravelStore } from "@/store/useTravelStore";

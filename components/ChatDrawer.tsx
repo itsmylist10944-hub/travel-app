@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useActiveTrip, useTravelStore } from "@/store/useTravelStore";

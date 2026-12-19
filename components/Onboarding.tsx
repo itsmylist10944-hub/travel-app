@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Mic, Plus, ShieldCheck, Wallet, WifiOff } from "lucide-react";
+import { ArrowLeft, Mic, Plus, ShieldCheck, Wallet, WifiOff } from "@/components/icons";
 import { useState } from "react";
 import { LogoMark, PhotoBubble, Wordmark } from "@/components/brand";
 import { useTravelStore } from "@/store/useTravelStore";

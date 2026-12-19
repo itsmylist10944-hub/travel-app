@@ -146,13 +146,131 @@ body {
   border: 1px solid rgb(255 255 255 / 0.3);
 }
 
-/* The AI: a glossy blue sphere */
+/* The AI: a glossy blue sphere that softly breathes, with a slow rotating sheen */
 .ai-gradient {
   background: radial-gradient(circle at 32% 26%, #b9d4ff 0%, #6b9df8 34%, #2f66ea 70%, #1c48c9 100%);
   box-shadow:
     0 12px 26px -10px rgb(37 99 235 / 0.65),
     inset 0 1px 2px rgb(255 255 255 / 0.65),
     inset 0 -6px 12px rgb(20 50 160 / 0.35);
+  animation: ai-glow 3.6s ease-in-out infinite;
+  overflow: hidden;
+}
+.ai-gradient::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, transparent 0 62%, rgb(255 255 255 / 0.5) 74%, transparent 86%);
+  mix-blend-mode: soft-light;
+  animation: spin 5s linear infinite;
+  pointer-events: none;
+}
+.ai-gradient svg {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+button:hover > .ai-gradient svg,
+.ai-gradient:hover svg {
+  transform: rotate(18deg) scale(1.08);
+}
+@keyframes ai-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 12px 26px -10px rgb(37 99 235 / 0.6),
+      inset 0 1px 2px rgb(255 255 255 / 0.65),
+      inset 0 -6px 12px rgb(20 50 160 / 0.35);
+  }
+  50% {
+    box-shadow:
+      0 16px 36px -8px rgb(37 99 235 / 0.85),
+      inset 0 1px 2px rgb(255 255 255 / 0.75),
+      inset 0 -6px 12px rgb(20 50 160 / 0.3);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Light sweep across a primary call to action */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: sweep 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sweep {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+/* Interactive cards lift on hover and press in on tap */
+.lift {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease;
+}
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+}
+.lift:active {
+  transform: scale(0.98);
+}
+.press {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.press:active {
+  transform: scale(0.96);
+}
+
+/* Staggered entrance: direct children rise in one after another */
+.stagger > * {
+  animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.stagger > *:nth-child(2) { animation-delay: 0.08s; }
+.stagger > *:nth-child(3) { animation-delay: 0.14s; }
+.stagger > *:nth-child(4) { animation-delay: 0.2s; }
+.stagger > *:nth-child(5) { animation-delay: 0.26s; }
+.stagger > *:nth-child(6) { animation-delay: 0.32s; }
+.stagger > *:nth-child(7) { animation-delay: 0.38s; }
+.stagger > *:nth-child(8) { animation-delay: 0.44s; }
+.stagger > *:nth-child(n + 9) { animation-delay: 0.5s; }
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Placeholder shimmer while photos load */
+.skeleton {
+  background: linear-gradient(100deg, var(--surface-2) 30%, color-mix(in oklab, var(--surface-2) 60%, white) 50%, var(--surface-2) 70%);
+  background-size: 200% 100%;
+  animation: skeleton 1.4s linear infinite;
+}
+@keyframes skeleton {
+  to {
+    background-position: -200% 0;
+  }
 }
 
 /* Blue wash for hero areas (onboarding, insight cards) */

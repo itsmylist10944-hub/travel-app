@@ -1,8 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, Plus, Receipt, RefreshCw, Trash2, WifiOff } from "lucide-react";
-import { Badge, Card, EmptyState, PageHeader, ProgressBar, RequireTrip, SectionLabel, btnGhost, btnPrimary, inputCls } from "@/components/ui";
+import { AnimatePresence, motion } from "framer-motion";
+import { Activity, ArrowRight, Exchange, Food, More, Plus, Receipt, RefreshCw, Shopping, Stay, Transport, Trash2, type IconProps } from "@/components/icons";
+import { Card, EmptyState, Modal, PageHeader, RequireTrip, SectionLabel, btnPrimary, inputCls } from "@/components/ui";
+import { Avatar } from "@/components/brand";
+import { CountUp, Ring, Segmented } from "@/components/motion";
+import { toast } from "@/components/Toaster";
 import { useTrip, useTravelStore } from "@/store/useTravelStore";
 import { useRates } from "@/hooks/useRates";
 import { formatCurrency, formatINR, toInr } from "@/lib/currency";
@@ -10,6 +14,18 @@ import type { Expense, ExpenseCategory } from "@/types/travel";
 
 const CURRENCIES = ["INR", "JPY", "THB", "IDR", "AED", "SGD", "EUR", "GBP", "USD"];
 const CATEGORIES: ExpenseCategory[] = ["Food", "Stay", "Transport", "Activities", "Shopping", "Misc"];
+
+const CAT_STYLE: Record<ExpenseCategory, { icon: React.ComponentType<IconProps>; tint: string }> = {
+  Food: { icon: Food, tint: "bg-warn-soft text-warn" },
+  Stay: { icon: Stay, tint: "bg-accent-soft text-accent" },
+  Transport: { icon: Transport, tint: "bg-success-soft text-success" },
+  Activities: { icon: Activity, tint: "bg-[#efe9ff] text-[#6d4ed8] dark:bg-[#231a3d] dark:text-[#b8a4ff]" },
+  Shopping: { icon: Shopping, tint: "bg-danger-soft text-danger" },
+  Misc: { icon: More, tint: "bg-surface-2 text-ink-2" },
+};
+
+// Selects sized for inline rows (no w-full, so siblings keep their space).
+const selectCls = "shrink-0 rounded-2xl border border-line bg-surface px-3 py-3 text-[15px] text-ink focus:border-accent focus:outline-none";
 
 export default function ExpensesPage() {
   return (
@@ -24,71 +40,97 @@ function ExpensesView() {
   const addExpense = useTravelStore((s) => s.addExpense);
   const deleteExpense = useTravelStore((s) => s.deleteExpense);
   const { toInr: rates, updatedAt, refreshing, error, refresh } = useRates();
+  const [adding, setAdding] = useState(false);
 
   const inr = (e: Expense) => toInr(e.amount, e.currency, rates);
   const totalSpent = trip.expenses.reduce((s, e) => s + inr(e), 0);
   const budgetTotal = trip.dailyBudget * trip.days;
   const remaining = budgetTotal - totalSpent;
+  const usedPct = (totalSpent / Math.max(budgetTotal, 1)) * 100;
 
   const byDay = useMemo(
     () =>
-      Array.from({ length: trip.days }, (_, i) => {
-        const d = i + 1;
-        const spent = trip.expenses.filter((e) => e.day === d).reduce((s, e) => s + toInr(e.amount, e.currency, rates), 0);
-        return { day: d, spent };
-      }),
+      Array.from({ length: trip.days }, (_, i) => ({
+        day: i + 1,
+        spent: trip.expenses.filter((e) => e.day === i + 1).reduce((s, e) => s + toInr(e.amount, e.currency, rates), 0),
+      })),
     [trip.days, trip.expenses, rates],
   );
+  const chartMax = Math.max(trip.dailyBudget * 1.25, ...byDay.map((d) => d.spent), 1);
 
   const balances = useMemo(() => settle(trip.expenses, rates, trip.travelerNames), [trip.expenses, trip.travelerNames, rates]);
 
   return (
-    <div className="space-y-8">
-      <PageHeader eyebrow="Multi-currency · offline" title="Trip"
-        accent="money" />
+    <div className="stagger space-y-8">
+      <PageHeader
+        eyebrow={`${trip.destination} · multi-currency, offline`}
+        title="Trip money"
+        action={
+          <button onClick={() => setAdding(true)} className={`${btnPrimary} press`}>
+            <Plus size={17} /> Add expense
+          </button>
+        }
+      />
 
-      {/* Summary */}
-      <section className="grid gap-4 md:grid-cols-3">
-        <Card className="p-6 md:col-span-2">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-medium text-ink-3">Spent so far</p>
-              <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight">{formatINR(totalSpent)}</p>
-              <p className={`mt-1 text-sm ${remaining < 0 ? "text-danger" : "text-ink-2"}`}>
-                {remaining >= 0 ? `${formatINR(remaining)} left of ${formatINR(budgetTotal)}` : `${formatINR(-remaining)} over budget`}
-              </p>
-            </div>
-            <Badge tone="accent">Daily cap {formatINR(trip.dailyBudget)}</Badge>
+      {/* Budget ring */}
+      <Card className="flex items-center gap-5 p-5 sm:p-6">
+        <Ring value={usedPct} size={128} stroke={11} color={remaining < 0 ? "var(--danger)" : usedPct > 80 ? "var(--warn)" : "var(--accent)"}>
+          <div className="text-center leading-tight">
+            <p className="text-[11px] font-medium text-ink-3">Spent</p>
+            <p className="text-[17px] font-semibold">
+              <CountUp value={totalSpent} format={formatINR} />
+            </p>
           </div>
-          <div className="mt-5">
-            <ProgressBar value={totalSpent} max={Math.max(budgetTotal, 1)} tone={remaining < 0 ? "danger" : totalSpent > budgetTotal * 0.8 ? "warn" : "accent"} />
+        </Ring>
+        <div className="min-w-0 flex-1 space-y-3">
+          <Stat label={remaining >= 0 ? "Left to spend" : "Over budget"} value={Math.abs(remaining)} tone={remaining < 0 ? "text-danger" : "text-ink"} />
+          <div className="flex gap-6">
+            <Stat label="Total budget" value={budgetTotal} small />
+            <Stat label="Daily cap" value={trip.dailyBudget} small />
           </div>
-        </Card>
+        </div>
+      </Card>
 
-        <CurrencyConverter rates={rates} local={trip.currency} />
-      </section>
-
-      {/* Per-day budget */}
+      {/* Daily chart */}
       <section>
-        <SectionLabel>Spend vs daily cap</SectionLabel>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {byDay.map(({ day, spent }) => {
-            const over = spent > trip.dailyBudget;
-            return (
-              <Card key={day} className="p-4">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium">Day {day}</span>
-                  <span className={`tabular-nums ${over ? "text-danger" : "text-ink-2"}`}>
-                    {formatINR(spent)} / {formatINR(trip.dailyBudget)}
+        <SectionLabel>Spend by day</SectionLabel>
+        <Card className="p-5">
+          <div className="relative flex h-40 items-end gap-2 sm:gap-3">
+            {/* Daily cap line */}
+            <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-accent/50" style={{ bottom: `${(trip.dailyBudget / chartMax) * 100}%` }}>
+              <span className="absolute -top-5 right-0 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent">cap {formatINR(trip.dailyBudget)}</span>
+            </div>
+            {byDay.map(({ day, spent }, i) => {
+              const over = spent > trip.dailyBudget;
+              return (
+                <div key={day} className="group relative flex h-full flex-1 flex-col justify-end">
+                  <motion.div
+                    className={`w-full rounded-t-[10px] rounded-b-[4px] ${over ? "bg-danger" : spent ? "bg-gradient-to-t from-accent to-accent-2" : "bg-surface-2"}`}
+                    initial={{ height: 0 }}
+                    animate={{ height: `${Math.max(spent ? 6 : 3, (spent / chartMax) * 100)}%` }}
+                    transition={{ type: "spring", stiffness: 90, damping: 16, delay: 0.1 + i * 0.05 }}
+                  />
+                  <span className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 scale-90 whitespace-nowrap rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-bg opacity-0 transition group-hover:scale-100 group-hover:opacity-100">
+                    {formatINR(spent)}
                   </span>
                 </div>
-                <div className="mt-3">
-                  <ProgressBar value={spent} max={Math.max(trip.dailyBudget, 1)} tone={over ? "danger" : "accent"} />
-                </div>
-              </Card>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+          <div className="mt-2 flex gap-2 sm:gap-3">
+            {byDay.map(({ day }) => (
+              <span key={day} className="flex-1 text-center text-[11px] font-medium text-ink-3">
+                D{day}
+              </span>
+            ))}
+          </div>
+        </Card>
+      </section>
+
+      {/* Converter */}
+      <section>
+        <SectionLabel>Currency converter</SectionLabel>
+        <CurrencyConverter rates={rates} local={trip.currency} />
       </section>
 
       {/* Splitter */}
@@ -100,23 +142,28 @@ function ExpensesView() {
           ) : (
             <ul className="space-y-3">
               {balances.transfers.map((t, i) => (
-                <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="font-medium">{t.from}</span>
-                  <ArrowRight size={14} className="text-ink-3" />
-                  <span className="font-medium">{t.to}</span>
-                  <span className="ml-auto tabular-nums font-semibold">{formatINR(t.amount)}</span>
-                </li>
+                <motion.li key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }} className="flex items-center gap-3 text-sm">
+                  <Avatar name={t.from} size={32} />
+                  <span className="font-semibold">{t.from}</span>
+                  <ArrowRight size={15} className="text-ink-3" />
+                  <Avatar name={t.to} size={32} />
+                  <span className="font-semibold">{t.to}</span>
+                  <span className="ml-auto font-semibold tabular-nums">{formatINR(t.amount)}</span>
+                </motion.li>
               ))}
             </ul>
           )}
-          <div className="mt-5 grid grid-cols-2 gap-2 border-t border-line pt-4 sm:grid-cols-3">
+          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line/70 pt-4 sm:grid-cols-3">
             {Object.entries(balances.net).map(([name, v]) => (
-              <div key={name} className="text-sm">
-                <p className="text-ink-3">{name}</p>
-                <p className={`tabular-nums font-medium ${v >= 0 ? "text-success" : "text-danger"}`}>
-                  {v >= 0 ? "gets " : "owes "}
-                  {formatINR(Math.abs(v))}
-                </p>
+              <div key={name} className="flex items-center gap-2.5 rounded-2xl bg-surface-2/70 p-2.5">
+                <Avatar name={name} size={30} />
+                <div className="min-w-0 text-[12.5px] leading-tight">
+                  <p className="truncate font-semibold">{name}</p>
+                  <p className={`tabular-nums ${v >= 0 ? "text-success" : "text-danger"}`}>
+                    {v >= 0 ? "gets " : "owes "}
+                    {formatINR(Math.abs(v))}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -127,44 +174,88 @@ function ExpensesView() {
       <section>
         <SectionLabel>Expenses</SectionLabel>
         {trip.expenses.length === 0 ? (
-          <EmptyState icon={Receipt} title="No expenses yet" body="Log what you spend below, in any currency. Totals convert to ₹ and split automatically." />
-        ) : (
-        <Card className="divide-y divide-line overflow-hidden">
-          {trip.expenses.map((e) => (
-            <div key={e.id} className="flex items-center gap-4 px-4 py-3.5 sm:px-5">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-medium">{e.title}</p>
-                <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-3">
-                  <Badge>{e.category}</Badge> Day {e.day} · paid by {e.paidBy} · split {e.splitWith.length}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-sm font-semibold tabular-nums">{formatINR(inr(e))}</p>
-                {e.currency !== "INR" && <p className="text-xs tabular-nums text-ink-3">{formatCurrency(e.amount, e.currency)}</p>}
-              </div>
-              <button onClick={() => deleteExpense(e.id)} aria-label={`Delete ${e.title}`} className="rounded-lg p-2 text-ink-3 hover:bg-surface-2 hover:text-danger">
-                <Trash2 size={15} />
+          <EmptyState
+            icon={Receipt}
+            title="No expenses yet"
+            body="Log what you spend in any currency. Totals convert to ₹ and split automatically."
+            action={
+              <button onClick={() => setAdding(true)} className={`${btnPrimary} press`}>
+                <Plus size={17} /> Add your first expense
               </button>
-            </div>
-          ))}
-        </Card>
+            }
+          />
+        ) : (
+          <ul className="space-y-2.5">
+            <AnimatePresence initial={false}>
+              {[...trip.expenses].reverse().map((e) => {
+                const { icon: Icon, tint } = CAT_STYLE[e.category];
+                return (
+                  <motion.li
+                    key={e.id}
+                    layout
+                    initial={{ opacity: 0, y: -8, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, x: 40, height: 0, marginTop: 0 }}
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="glass-card flex items-center gap-3.5 overflow-hidden rounded-[20px] p-3 pr-2"
+                  >
+                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${tint}`}>
+                      <Icon size={20} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[15px] font-semibold">{e.title}</p>
+                      <p className="truncate text-[12px] text-ink-3">
+                        Day {e.day} · {e.paidBy} paid · split {e.splitWith.length}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[15px] font-semibold tabular-nums">{formatINR(inr(e))}</p>
+                      {e.currency !== "INR" && <p className="text-[11px] tabular-nums text-ink-3">{formatCurrency(e.amount, e.currency)}</p>}
+                    </div>
+                    <button onClick={() => deleteExpense(e.id)} aria-label={`Delete ${e.title}`} className="press rounded-full p-2 text-ink-3 hover:bg-danger-soft hover:text-danger">
+                      <Trash2 size={16} />
+                    </button>
+                  </motion.li>
+                );
+              })}
+            </AnimatePresence>
+          </ul>
         )}
       </section>
 
-      <AddExpense
-        travelers={trip.travelerNames}
-        days={trip.days}
-        currency={trip.currency}
-        onAdd={(e) => addExpense(e)}
-      />
-
       <p className="flex flex-wrap items-center gap-2 text-xs text-ink-3">
-        {typeof navigator !== "undefined" && !navigator.onLine ? <WifiOff size={12} /> : null}
         Rates {updatedAt === "baked-in" ? "built-in (approximate)" : `updated ${new Date(updatedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}`}.
-        <button onClick={refresh} disabled={refreshing} className="inline-flex items-center gap-1 underline-offset-2 hover:underline disabled:opacity-50">
-          <RefreshCw size={12} className={refreshing ? "animate-spin" : ""} /> Refresh
+        <button onClick={refresh} disabled={refreshing} className="inline-flex items-center gap-1 font-medium text-accent disabled:opacity-50">
+          <motion.span animate={refreshing ? { rotate: 360 } : { rotate: 0 }} transition={refreshing ? { repeat: Infinity, duration: 0.9, ease: "linear" } : {}} className="flex">
+            <RefreshCw size={13} />
+          </motion.span>
+          Refresh
         </button>
         {error && <span className="text-warn">{error}</span>}
+      </p>
+
+      <Modal open={adding} onClose={() => setAdding(false)} title="Add expense">
+        <AddExpense
+          travelers={trip.travelerNames}
+          days={trip.days}
+          currency={trip.currency}
+          onAdd={(e) => {
+            addExpense(e);
+            toast(`${e.title} added`);
+            setAdding(false);
+          }}
+        />
+      </Modal>
+    </div>
+  );
+}
+
+function Stat({ label, value, tone = "text-ink", small }: { label: string; value: number; tone?: string; small?: boolean }) {
+  return (
+    <div>
+      <p className="text-[12px] font-medium text-ink-3">{label}</p>
+      <p className={`font-semibold tracking-tight ${small ? "text-[15px]" : "text-[26px]"} ${tone}`}>
+        <CountUp value={value} format={formatINR} />
       </p>
     </div>
   );
@@ -183,94 +274,158 @@ function AddExpense({
 }) {
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
-  const [currency, setCurrency] = useState(localCurrency);
+  const [currency, setCurrency] = useState(CURRENCIES.includes(localCurrency) ? localCurrency : "INR");
   const [category, setCategory] = useState<ExpenseCategory>("Food");
   const [paidBy, setPaidBy] = useState(travelers[0] ?? "");
   const [split, setSplit] = useState<string[]>(travelers);
   const [day, setDay] = useState(1);
-
-  function toggle(name: string) {
-    setSplit((s) => (s.includes(name) ? s.filter((x) => x !== name) : [...s, name]));
-  }
+  const valid = title.trim() && Number(amount) > 0 && split.length > 0;
 
   return (
-    <section>
-      <SectionLabel>Add expense</SectionLabel>
-      <Card className="p-5">
-        <form
-          className="grid gap-4 sm:grid-cols-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const value = Number(amount);
-            if (!title.trim() || !(value > 0) || split.length === 0) return;
-            onAdd({ title: title.trim(), amount: value, currency, category, paidBy, splitWith: split, day });
-            setTitle("");
-            setAmount("");
-          }}
-        >
-          <input className={inputCls} placeholder="What for? e.g. Ramen dinner" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Expense title" />
-          <div className="grid grid-cols-[1fr_auto] gap-2">
-            <input type="number" min={0} step="any" className={inputCls} placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount" />
-            <select className={inputCls} value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label="Currency">
-              {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </div>
-          <select className={inputCls} value={category} onChange={(e) => setCategory(e.target.value as ExpenseCategory)} aria-label="Category">
-            {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-          </select>
-          <select className={inputCls} value={day} onChange={(e) => setDay(Number(e.target.value))} aria-label="Day">
-            {Array.from({ length: days }, (_, i) => i + 1).map((d) => <option key={d} value={d}>Day {d}</option>)}
-          </select>
-          <select className={inputCls} value={paidBy} onChange={(e) => setPaidBy(e.target.value)} aria-label="Paid by">
-            {travelers.map((t) => <option key={t}>{t}</option>)}
-          </select>
-          <fieldset className="flex flex-wrap gap-2">
-            <legend className="mb-2 text-xs font-medium text-ink-2">Split between</legend>
-            {travelers.map((t) => (
-              <label key={t} className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition ${split.includes(t) ? "border-ink bg-ink text-bg" : "border-line text-ink-2"}`}>
-                <input type="checkbox" className="sr-only" checked={split.includes(t)} onChange={() => toggle(t)} />
-                {t}
-              </label>
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!valid) return;
+        onAdd({ title: title.trim(), amount: Number(amount), currency, category, paidBy, splitWith: split, day });
+      }}
+    >
+      <div className="flex gap-2">
+        <input type="number" min={0} step="any" inputMode="decimal" autoFocus className={`${inputCls} text-[22px] font-semibold`} placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount" />
+        <select className={`${selectCls} w-24`} value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label="Currency">
+          {CURRENCIES.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+      </div>
+      <input className={inputCls} placeholder="What for? e.g. Dinner at Pontocho" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Expense title" />
+
+      <div>
+        <p className="mb-2 text-[12px] font-semibold text-ink-2">Category</p>
+        <div className="grid grid-cols-3 gap-2">
+          {CATEGORIES.map((c) => {
+            const { icon: Icon, tint } = CAT_STYLE[c];
+            const active = c === category;
+            return (
+              <button
+                type="button"
+                key={c}
+                onClick={() => setCategory(c)}
+                className={`press flex items-center gap-2 rounded-2xl border p-2 text-[12.5px] font-semibold transition-colors ${active ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}
+              >
+                <span className={`flex h-8 w-8 items-center justify-center rounded-full ${tint}`}>
+                  <Icon size={16} />
+                </span>
+                {c}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <label className="block">
+          <span className="mb-1.5 block text-[12px] font-semibold text-ink-2">Day</span>
+          <select className={`${selectCls} w-full`} value={day} onChange={(e) => setDay(Number(e.target.value))}>
+            {Array.from({ length: days }, (_, i) => i + 1).map((d) => (
+              <option key={d} value={d}>
+                Day {d}
+              </option>
             ))}
-          </fieldset>
-          <button type="submit" className={`${btnPrimary} sm:col-span-2`}>
-            <Plus size={15} /> Add expense
-          </button>
-        </form>
-      </Card>
-    </section>
+          </select>
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-[12px] font-semibold text-ink-2">Paid by</span>
+          <select className={`${selectCls} w-full`} value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
+            {travelers.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div>
+        <p className="mb-2 text-[12px] font-semibold text-ink-2">Split between</p>
+        <div className="flex flex-wrap gap-2">
+          {travelers.map((t) => {
+            const on = split.includes(t);
+            return (
+              <button
+                type="button"
+                key={t}
+                onClick={() => setSplit((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t]))}
+                className={`press flex items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[13px] font-semibold transition-colors ${on ? "bg-ink text-bg" : "bg-surface-2 text-ink-2"}`}
+              >
+                <Avatar name={t} size={26} />
+                {t}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <button type="submit" disabled={!valid} className={`${btnPrimary} press w-full py-4`}>
+        <Plus size={17} /> Add expense
+      </button>
+    </form>
   );
 }
 
 function CurrencyConverter({ rates, local }: { rates: Record<string, number>; local: string }) {
   const [amount, setAmount] = useState("1000");
-  const [from, setFrom] = useState(local === "INR" ? "USD" : local);
+  const [from, setFrom] = useState(local === "INR" || !CURRENCIES.includes(local) ? "USD" : local);
   const [to, setTo] = useState("INR");
+  const [spins, setSpins] = useState(0);
+  const pairs = useMemo(() => CURRENCIES.map((c) => ({ value: c, label: c })), []);
   const value = Number(amount) || 0;
-  const inr = toInr(value, from, rates);
-  const result = to === "INR" ? inr : inr / (rates[to] ?? 1);
+  const result = to === "INR" ? toInr(value, from, rates) : toInr(value, from, rates) / (rates[to] ?? 1);
+
   return (
     <Card className="p-5">
-      <p className="text-xs font-medium text-ink-3">Converter · offline</p>
-      <div className="mt-3 space-y-2">
-        <div className="flex gap-2">
-          <input type="number" inputMode="decimal" className={inputCls} value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount to convert" />
-          <select className={`${inputCls} w-28`} value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From">
-            {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
-          </select>
-        </div>
-        <div className="flex gap-2">
-          <div className="flex-1 truncate rounded-xl bg-surface-2 px-3.5 py-2.5 text-[15px] font-semibold tabular-nums">
-            {formatCurrency(result, to)}
-          </div>
-          <select className={`${inputCls} w-28`} value={to} onChange={(e) => setTo(e.target.value)} aria-label="To">
-            {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
-          </select>
-        </div>
+      <div className="flex items-center gap-2">
+        <input type="number" inputMode="decimal" className={`${inputCls} min-w-0 text-[18px] font-semibold`} value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount to convert" />
+        <select className={`${selectCls} w-[92px]`} value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From currency">
+          {pairs.map((p) => (
+            <option key={p.value}>{p.value}</option>
+          ))}
+        </select>
       </div>
-      <button className={`${btnGhost} mt-3 w-full`} onClick={() => { setFrom(to); setTo(from); }}>
-        Swap
-      </button>
+      <div className="relative my-2 flex justify-center">
+        <div className="absolute inset-x-0 top-1/2 border-t border-line/70" />
+        <motion.button
+          onClick={() => {
+            setFrom(to);
+            setTo(from);
+            setSpins((n) => n + 1);
+          }}
+          aria-label="Swap currencies"
+          animate={{ rotate: spins * 180 }}
+          whileTap={{ scale: 0.88 }}
+          transition={{ type: "spring", stiffness: 260, damping: 18 }}
+          className="relative flex h-10 w-10 items-center justify-center rounded-full bg-ink text-bg shadow-float"
+        >
+          <Exchange size={18} />
+        </motion.button>
+      </div>
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1 truncate rounded-2xl bg-accent-soft px-4 py-3 text-[20px] font-semibold text-accent">
+          <CountUp value={result} format={(n) => formatCurrency(n, to)} duration={0.5} />
+        </div>
+        <select className={`${selectCls} w-[92px]`} value={to} onChange={(e) => setTo(e.target.value)} aria-label="To currency">
+          {pairs.map((p) => (
+            <option key={p.value}>{p.value}</option>
+          ))}
+        </select>
+      </div>
+      <div className="mt-4">
+        <Segmented
+          id="quick-amount"
+          size="sm"
+          options={["100", "500", "1000", "5000"]}
+          value={["100", "500", "1000", "5000"].includes(amount) ? amount : ("" as string)}
+          onChange={setAmount}
+        />
+      </div>
     </Card>
   );
 }

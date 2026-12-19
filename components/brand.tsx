@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Sparkles } from "@/components/icons";
 import { photoFor } from "@/lib/photos";
 
 /** Brand mark: a clean pin glyph with a blue sun. */
@@ -98,6 +99,7 @@ export function PhotoCover({
   sizes?: string;
 }) {
   const photo = photoFor(name);
+  const [loaded, setLoaded] = useState(false);
   const hue = 200 + (hash(name.toLowerCase()) % 50);
   const overlay =
     shade === "full"
@@ -108,9 +110,19 @@ export function PhotoCover({
           ? "bg-gradient-to-t from-black/65 via-black/10 to-transparent"
           : "";
   return (
-    <div className={`relative isolate overflow-hidden bg-surface-2 ${className}`}>
+    <div className={`relative isolate overflow-hidden ${photo && !loaded ? "skeleton" : "bg-surface-2"} ${className}`}>
       {photo ? (
-        <Image src={photo.src} alt={`${photo.subject}, ${name}`} fill priority={priority} sizes={sizes} className="object-cover" style={{ objectPosition: position }} />
+        // Blur-up: the photo fades in and settles from a slight zoom once loaded.
+        <Image
+          src={photo.src}
+          alt={`${photo.subject}, ${name}`}
+          fill
+          priority={priority}
+          sizes={sizes}
+          onLoad={() => setLoaded(true)}
+          className={`object-cover transition-[opacity,transform,filter] duration-700 ease-out ${loaded ? "scale-100 opacity-100 blur-0" : "scale-[1.06] opacity-0 blur-md"}`}
+          style={{ objectPosition: position }}
+        />
       ) : (
         <div
           className="absolute inset-0"

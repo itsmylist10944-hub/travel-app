@@ -3,9 +3,22 @@
 import { useState } from "react";
 import { NEW_CHAT, useActiveTrip, useTravelStore } from "@/store/useTravelStore";
 import { speak } from "@/hooks/useSpeech";
+import { toast } from "@/components/Toaster";
 import type { AiAction, ChatMessage, TripDraft } from "@/types/travel";
 
 const EMPTY: ChatMessage[] = [];
+
+/** Short confirmation shown after an action is applied. */
+const CONFIRM: Record<AiAction["type"], (a: AiAction) => string> = {
+  create_trip: (a) => `${(a as Extract<AiAction, { type: "create_trip" }>).trip.destination} trip created`,
+  update_trip: () => "Trip updated",
+  add_itinerary_item: () => "Added to itinerary",
+  move_item: (a) => `Moved to ${(a as Extract<AiAction, { type: "move_item" }>).time}`,
+  remove_item: () => "Removed from itinerary",
+  update_budget: () => "Budget updated",
+  generate_packing_list: () => "Packing list refreshed",
+  add_destination_tip: () => "Tip pinned to your trip",
+};
 
 function localToday() {
   const d = new Date();
@@ -112,18 +125,22 @@ export function useChat(mode: "new" | "trip") {
   }
 
   /** Applies one action. Returns the new trip id when a trip is created. */
-  function apply(msgId: string, idx: number): string | void {
+  function apply(msgId: string, idx: number, silent = false): string | void {
     const msg = messages.find((m) => m.id === msgId);
     const action = msg?.actions?.[idx];
     if (!action || msg.appliedIdx?.includes(idx)) return;
     // Mark first: creating a trip moves this conversation under the new trip id.
     setChat(key, (all) => all.map((m) => (m.id === msgId ? { ...m, appliedIdx: [...(m.appliedIdx ?? []), idx] } : m)));
-    return applyAction(action);
+    const result = applyAction(action);
+    if (!silent) toast(CONFIRM[action.type](action));
+    return result;
   }
 
   function applyAll(msgId: string) {
     const msg = messages.find((m) => m.id === msgId);
-    msg?.actions?.forEach((_, i) => apply(msgId, i));
+    const pending = msg?.actions?.map((_, i) => i).filter((i) => !msg.appliedIdx?.includes(i)) ?? [];
+    pending.forEach((i) => apply(msgId, i, true));
+    if (pending.length) toast(`${pending.length} ${pending.length === 1 ? "change" : "changes"} applied`);
   }
 
   return { messages, busy, send, apply, applyAll, isNew: key === NEW_CHAT };

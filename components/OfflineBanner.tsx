@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { WifiOff } from "lucide-react";
+import { WifiOff } from "@/components/icons";
 
 // Shows when the device is offline; everything else still works from local data.
 export function OfflineBanner() {

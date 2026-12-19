@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { CalendarDays, Luggage, Wallet, LifeBuoy, MapPin, Moon, Sun, Map, X, FileText, Sparkles } from "lucide-react";
+import { CalendarDays, Luggage, Wallet, LifeBuoy, MapPin, Moon, Sun, Map, X, FileText, Sparkles } from "@/components/icons";
 import { Card, SectionLabel, EmptyState, btnPrimary } from "@/components/ui";
 import { Avatar, Orb, PhotoCover, PhotoCredit } from "@/components/brand";
 import { WorldClock } from "@/components/WorldClock";
+import { CountUp } from "@/components/motion";
 import { ChatHome } from "@/components/chat/ChatHome";
 import { useTravelStore, useTrip } from "@/store/useTravelStore";
+import { useEffect } from "react";
 import { useNow } from "@/hooks/useNow";
 import { useRates } from "@/hooks/useRates";
 import { daysUntil, addDays, prettyDate, rangeLabel, timeKey } from "@/lib/time";
@@ -37,6 +39,11 @@ function Dashboard() {
   const removeTip = useTravelStore((s) => s.removeTip);
   const { toInr: rates } = useRates();
 
+  // Open at the top (and cancel any smooth scroll still running from the planning chat).
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+
   const countdown = now ? daysUntil(trip.startDate, now) : null;
   const sameZone = trip.timezone === trip.homeTimezone;
   const currentDay = countdown !== null && countdown <= 0 && countdown > -trip.days ? 1 - countdown : null;
@@ -62,7 +69,7 @@ function Dashboard() {
               : `Your ${trip.destination} trip is complete.`;
 
   return (
-    <div className="space-y-8">
+    <div className="stagger space-y-8">
       {/* Greeting (reference: avatar, "Good morning," + name, round icon buttons) */}
       <section className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -89,8 +96,15 @@ function Dashboard() {
           <div className="min-w-0">
             <p className="text-[16px] font-semibold">AI Insight</p>
             <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">
-              {when} You’ve packed <span className="font-semibold text-ink">{packed} of {trip.packing.length}</span> items and booked{" "}
-              <span className="font-semibold text-ink">{booked} of {trip.items.length}</span> plans.
+              {when} You’ve packed{" "}
+              <span className="font-semibold text-ink">
+                <CountUp value={packed} /> of {trip.packing.length}
+              </span>{" "}
+              items and booked{" "}
+              <span className="font-semibold text-ink">
+                <CountUp value={booked} /> of {trip.items.length}
+              </span>{" "}
+              plans.
             </p>
           </div>
         </div>
@@ -123,7 +137,9 @@ function Dashboard() {
               </div>
               <div className="glass rounded-[18px] px-3.5 py-2 text-right">
                 <p className="text-[11px] font-medium text-white/80">Per day</p>
-                <p className="text-[15px] font-semibold">{formatINR(trip.dailyBudget)}</p>
+                <p className="text-[15px] font-semibold">
+                  <CountUp value={trip.dailyBudget} format={formatINR} />
+                </p>
               </div>
             </div>
           </div>
@@ -191,7 +207,7 @@ function Dashboard() {
               <Link
                 key={d}
                 href={`/itinerary?day=${d}`}
-                className={`rounded-[20px] p-3.5 transition active:scale-[0.98] ${focus ? "bg-accent-soft ring-1 ring-accent/40" : "glass-card"}`}
+                className={`lift rounded-[20px] p-3.5 ${focus ? "bg-accent-soft ring-1 ring-accent/40" : "glass-card"}`}
               >
                 <div className="flex items-center gap-2.5">
                   <PhotoCover name={trip.destination} className="h-10 w-10 shrink-0 rounded-full ring-2 ring-white" shade="none" sizes="48px" position={DAY_CROPS[(d - 1) % DAY_CROPS.length]} />
@@ -252,7 +268,7 @@ function Tool({
   return (
     <Link
       href={href}
-      className={`flex flex-col items-center gap-2 rounded-[20px] px-1 py-3.5 text-center transition active:scale-[0.97] ${active ? "bg-accent-soft ring-1 ring-accent/40" : "glass-card"}`}
+      className={`lift flex flex-col items-center gap-2 rounded-[20px] px-1 py-3.5 text-center ${active ? "bg-accent-soft ring-1 ring-accent/40" : "glass-card"}`}
     >
       <span className={`flex h-9 w-9 items-center justify-center rounded-full ${active ? "bg-white text-accent" : "bg-surface-2 text-ink-2"}`}>
         <Icon size={17} />

@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowLeft, MapPin, Moon, Mountain, Plane, RotateCcw, Settings, Sun, Sunset, Users } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Segmented } from "@/components/motion";
+import { ArrowLeft, MapPin, Moon, Mountain, Plane, RotateCcw, Settings, Sun, Sunset, Users } from "@/components/icons";
 import { Avatar, Orb, PhotoCover, Wordmark } from "@/components/brand";
 import { useChat } from "@/components/chat/useChat";
 import { ChatMessages } from "@/components/chat/ChatMessages";
 import { Composer } from "@/components/chat/Composer";
 import { NEW_CHAT, useTravelStore } from "@/store/useTravelStore";
 import { useSpeechRecognition } from "@/hooks/useSpeech";
-import { DESTINATIONS, type Destination, type Tag } from "@/lib/destinations";
+import { COUNTRIES, DESTINATIONS, type Destination, type Tag } from "@/lib/destinations";
 
 const REGIONS = ["All", "India", "Asia", "Middle East", "Europe"] as const;
 type Region = (typeof REGIONS)[number];
@@ -72,7 +73,11 @@ export function ChatHome() {
 
   function onApply(id: string, idx: number) {
     const created = apply(id, idx);
-    if (created) router.push("/");
+    if (created) {
+      // The overview replaces this screen in place, so reset the scroll explicitly.
+      window.scrollTo({ top: 0 });
+      router.push("/");
+    }
   }
 
   const name = profile?.name?.split(" ")[0];
@@ -119,7 +124,7 @@ export function ChatHome() {
       </header>
 
       {!started ? (
-        <main className="mx-auto w-full max-w-2xl flex-1 space-y-8 px-5 pb-14 pt-2">
+        <main className="stagger mx-auto w-full max-w-2xl flex-1 space-y-8 px-5 pb-14 pt-2">
           <section>
             <h1 className="display text-[28px]">Where to next?</h1>
             <div className="mt-4">
@@ -163,7 +168,7 @@ export function ChatHome() {
                 <button
                   key={label}
                   onClick={() => send(prompt)}
-                  className={`flex flex-col items-center gap-2 rounded-[20px] px-1 py-3.5 text-center transition active:scale-[0.97] ${
+                  className={`lift flex flex-col items-center gap-2 rounded-[20px] px-1 py-3.5 text-center ${
                     i === 0 ? "bg-accent-soft ring-1 ring-accent/40" : "glass-card"
                   }`}
                 >
@@ -182,27 +187,24 @@ export function ChatHome() {
               <h2 className="text-[19px] font-semibold tracking-tight">Popular destinations</h2>
               <span className="text-[13px] text-ink-3">{shown.length} places</span>
             </div>
-            <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
-              {REGIONS.map((r) => (
-                <button
-                  key={r}
-                  onClick={() => setRegion(r)}
-                  aria-pressed={region === r}
-                  className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold transition ${region === r ? "bg-ink text-bg" : "bg-surface text-ink-2 shadow-card hover:text-ink"}`}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
+            <Segmented id="regions" options={REGIONS} value={region} onChange={setRegion} className="-mx-5 mt-3 px-5" />
             <ul className="mt-4 space-y-3">
+              <AnimatePresence mode="popLayout" initial={false}>
               {shown.map((d, i) => (
-                <motion.li key={d.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 6) * 0.04 }}>
-                  <div className="glass-card flex items-center gap-4 rounded-[22px] p-2.5 pr-4">
+                <motion.li
+                  key={d.key}
+                  layout
+                  initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ type: "spring", stiffness: 380, damping: 32, delay: Math.min(i, 6) * 0.035 }}
+                >
+                  <div className="glass-card lift flex items-center gap-4 rounded-[22px] p-2.5 pr-4">
                     <PhotoCover name={d.name} className="h-[92px] w-[92px] shrink-0 rounded-[18px]" shade="none" sizes="100px" priority={i < 3} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[16px] font-semibold">{d.name}</p>
                       <p className="mt-0.5 flex items-center gap-1 truncate text-[12.5px] text-ink-3">
-                        <MapPin size={12} /> {d.region === d.name ? d.country : d.region}
+                        <MapPin size={12} /> {d.region === d.name ? COUNTRIES[d.country].name : d.region}
                       </p>
                       <p className="mt-1 truncate text-[12.5px] text-ink-2">
                         Best for <span className="font-semibold text-accent">{themes(d).join(" & ")}</span>
@@ -217,6 +219,7 @@ export function ChatHome() {
                   </div>
                 </motion.li>
               ))}
+              </AnimatePresence>
             </ul>
             <p className="mt-6 text-center text-[11px] text-ink-3">Photos: Wikimedia Commons contributors · see Settings for credits</p>
           </section>

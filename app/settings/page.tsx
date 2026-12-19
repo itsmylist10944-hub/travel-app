@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Moon, Sun, Sparkles, Trash2, Volume2, RotateCcw, Cpu } from "lucide-react";
+import { ArrowLeft, Moon, Sun, Sparkles, Trash2, Volume2, RotateCcw, Cpu } from "@/components/icons";
 import { Card, Modal, PageHeader, SectionLabel, btnGhost, inputCls } from "@/components/ui";
 import { useTravelStore } from "@/store/useTravelStore";
 import { PHOTOS } from "@/lib/photos";

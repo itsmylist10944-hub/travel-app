@@ -1,7 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowRight, CalendarDays, Check, Plus, Wallet, CloudSun } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, CalendarDays, Plus, Wallet, CloudSun } from "@/components/icons";
+import { DrawCheck } from "@/components/motion";
 import Link from "next/link";
 import { ArrowCircle, Orb, PhotoCover } from "@/components/brand";
 import { rangeLabel } from "@/lib/time";
@@ -56,7 +57,13 @@ function Message({
 }) {
   if (msg.role === "user") {
     return (
-      <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex justify-end">
+      <motion.div
+        initial={{ opacity: 0, y: 10, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: "spring", stiffness: 420, damping: 28 }}
+        style={{ originX: 1, originY: 1 }}
+        className="flex justify-end"
+      >
         <div className="max-w-[85%] rounded-[22px] rounded-br-md bg-ink px-4 py-2.5 text-[15px] leading-relaxed text-bg">{msg.text}</div>
       </motion.div>
     );
@@ -68,7 +75,12 @@ function Message({
   const pendingSmall = smallActions.filter(({ i }) => !applied.has(i));
 
   return (
-    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      className="flex gap-3"
+    >
       <div className="pt-0.5">
         <Orb size={22} active={busy && isLast} />
       </div>
@@ -129,22 +141,29 @@ const ACTION_KIND: Record<AiAction["type"], string> = {
 
 function ActionCard({ action, applied, onApply }: { action: AiAction; applied: boolean; onApply: () => void }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3.5">
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: applied ? 0.75 : 1, y: 0 }}
+      className="glass-card flex items-center gap-3 rounded-[18px] p-3.5"
+    >
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-3">{ACTION_KIND[action.type]}</p>
-        <p className="mt-0.5 text-sm font-medium leading-snug text-ink">{action.label}</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-accent">{ACTION_KIND[action.type]}</p>
+        <p className={`mt-0.5 text-sm font-medium leading-snug text-ink transition ${applied ? "line-through decoration-ink-3/60" : ""}`}>{action.label}</p>
       </div>
-      <button
+      <motion.button
         onClick={onApply}
         disabled={applied}
-        className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-          applied ? "bg-success-soft text-success" : "bg-surface-2 text-ink hover:bg-line active:scale-95"
+        whileTap={{ scale: 0.9 }}
+        animate={applied ? { scale: [1, 1.12, 1] } : { scale: 1 }}
+        transition={{ duration: 0.35 }}
+        className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+          applied ? "bg-success-soft text-success" : "bg-accent-soft text-accent hover:bg-accent hover:text-white"
         }`}
       >
-        {applied ? <Check size={14} /> : <Plus size={14} />}
+        {applied ? <DrawCheck checked size={14} /> : <Plus size={14} />}
         {applied ? "Applied" : "Apply"}
-      </button>
-    </div>
+      </motion.button>
+    </motion.div>
   );
 }
 
@@ -181,26 +200,43 @@ function TripProposal({ draft, created, onCreate }: { draft: TripDraft; created:
 
       <ol className="space-y-3 p-5">
         {shown.map((items, i) => (
-          <li key={i} className="flex gap-3">
+          <motion.li
+            key={i}
+            className="flex gap-3"
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.25 + i * 0.08, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
             <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[11px] font-bold text-ink-2">{i + 1}</span>
             <p className="text-sm leading-relaxed text-ink-2">
               {items.length ? items.map((it) => it.title).join(" · ") : <span className="text-ink-3">Free day</span>}
             </p>
-          </li>
+          </motion.li>
         ))}
         {byDay.length > shown.length && <li className="pl-9 text-xs text-ink-3">+ {byDay.length - shown.length} more days</li>}
       </ol>
 
       <div className="border-t border-line p-4">
-        {created ? (
-          <Link href="/" className="flex w-full items-center justify-center gap-2 rounded-full bg-success-soft py-3 text-sm font-semibold text-success">
-            <Check size={16} /> Trip created · Open it <ArrowRight size={15} />
-          </Link>
-        ) : (
-          <button onClick={onCreate} className="flex w-full items-center justify-between rounded-full bg-ink py-1.5 pl-6 pr-1.5 text-[15px] font-semibold text-bg transition hover:opacity-90 active:scale-[0.99]">
-            Create trip <ArrowCircle size={40} />
-          </button>
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          {created ? (
+            <motion.div key="done" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 26 }}>
+              <Link href="/" className="flex w-full items-center justify-center gap-2 rounded-full bg-success-soft py-3 text-sm font-semibold text-success">
+                <DrawCheck checked size={16} /> Trip created · Open it <ArrowRight size={15} />
+              </Link>
+            </motion.div>
+          ) : (
+            <motion.button
+              key="create"
+              onClick={onCreate}
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.97 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="shimmer flex w-full items-center justify-between rounded-full bg-ink py-1.5 pl-6 pr-1.5 text-[15px] font-semibold text-bg"
+            >
+              Create trip <ArrowCircle size={40} />
+            </motion.button>
+          )}
+        </AnimatePresence>
       </div>
     </motion.div>
   );

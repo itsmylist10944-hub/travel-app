@@ -22,7 +22,7 @@ import {
   HandCoins,
   Droplet,
   Banknote,
-} from "lucide-react";
+} from "@/components/icons";
 import { Badge, Card, EmptyState, Modal, PageHeader, RequireTrip, SectionLabel, btnGhost, btnPrimary, inputCls } from "@/components/ui";
 import { useTrip, useTravelStore } from "@/store/useTravelStore";
 import type { DocType, TravelDoc } from "@/types/travel";
@@ -99,17 +99,15 @@ function CheatSheetView() {
   ];
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2">
-        {items.map((it) => (
-          <Card key={it.label} className="flex gap-4 p-5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-ink-2">
-              <it.icon size={17} />
+      <div className="stagger grid grid-cols-2 gap-3">
+        {items.map((it, i) => (
+          <div key={it.label} className={`glass-card lift rounded-[22px] p-4 ${i === 0 ? "col-span-2" : ""}`}>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <it.icon size={19} />
             </span>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-3">{it.label}</p>
-              <p className="mt-1 text-[15px] leading-relaxed">{it.value}</p>
-            </div>
-          </Card>
+            <p className="mt-3 text-[12px] font-medium text-ink-3">{it.label}</p>
+            <p className="mt-0.5 text-[14px] font-medium leading-snug">{it.value}</p>
+          </div>
         ))}
       </div>
       {c.phrases.length > 0 && (

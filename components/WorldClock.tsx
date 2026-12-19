@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "@/components/icons";
 import { Card } from "@/components/ui";
 import { useNow } from "@/hooks/useNow";
 import { clockIn, hourOffset, isDaytime } from "@/lib/time";
